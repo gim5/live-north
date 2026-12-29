@@ -44,6 +44,9 @@ function shelf(){
  let q=query.toLowerCase().trim().replaceAll('ё','е'),area=$('.books');
  area.classList.toggle('results',!!q);$('#resetFind').hidden=!q;
  if(q){let y=$('.find').getBoundingClientRect().bottom+10;Object.assign(area.style,{position:'absolute',top:y+'px',left:'50%',transform:'translateX(-50%)',maxHeight:'calc(100% - '+(y+18)+'px)'})}else area.removeAttribute('style');
+ const more=[...libraryBooks.values()].filter(b=>b.id!=='teranate');
+ const item=b=>{const [i,j]=(get('page.'+b.id)||'0/0').split('/');return '<a href="'+route(b.id,i,'read',j)+'">'+safe(b.title)+' · '+safe(b.author)+'</a>'};
+ if(!q&&more.length){area.classList.add('results');area.innerHTML='<div class="matches"><a href="#book">Тэранатэ · Татьяна Березюк</a>'+more.map(item).join('')+'</div>';return}
  if(!q){area.innerHTML='<a class="cover" href="#book"><span>Тэранатэ</span><small>Татьяна Березюк</small></a>';return}
  let hit=t=>t.toLowerCase().replaceAll('ё','е').includes(q);
  const found=chapters.map(([t,ps],i)=>({i,t,j:ps.findIndex(hit),title:hit(t)})).filter(a=>a.title||a.j>=0).sort((a,b)=>Number(b.title)-Number(a.title));
@@ -54,6 +57,7 @@ function shelf(){
  if(!title&&found.some(a=>a.title))continue;
  markup+='<a href="#read/'+i+'/'+(title?0:j)+'/library"><small>'+(i+1)+'</small><span>'+t+'</span>'+ic('next')+'</a>'
  }
+ markup+=more.filter(b=>hit(b.title+' '+b.author)).map(item).join('');
  area.innerHTML='<div class="matches">'+(markup||'<p>Ничего не нашлось. Попробуй имя героя или название главы.</p>')+'</div>';
  area.scrollTop=0
 }
@@ -63,7 +67,7 @@ function panel(n){if(n==='language')return '<h2>Саамский язык</h2><a
 function halt(){if($('.soundText'))$('.soundText').textContent='Слушать';voice++;window.speechSynthesis?.cancel();if($('#talk'))$('#talk').innerHTML=ic('listen');all('.active').forEach(e=>e.classList.remove('active'))}
 function talk(){if(!window.speechSynthesis)return modal('<h2>Озвучка недоступна</h2>');if(speechSynthesis.speaking){halt();return}let v=++voice;function say(){if(v!==voice)return;save('mark',current+'/'+pos);updateArt(pos);let p=$('#p'+pos);if(!p){pos=0;halt();return}all('.active').forEach(e=>e.classList.remove('active'));p.classList.add('active');p.scrollIntoView({block:'center'});let u=new SpeechSynthesisUtterance(p.innerText);u.lang='ru-RU';chooseReader(u);u.onend=()=>{if(v===voice){if(pos+1>=chapters[current][1].length){halt();return}pos++;say()}};u.onerror=()=>{if(v===voice){halt();modal('<h2>Нет доступного голоса</h2>Для озвучки нужен русский голос в браузере.')}};speechSynthesis.speak(u);$('#talk').innerHTML=ic('pause');if($('.soundText'))$('.soundText').textContent='Стоп'}say()}
 function font(delta){size=Math.max(17,Math.min(34,size+delta));document.body.style.setProperty('--size',size+'px');save('size',size)}
-function reader(i,j){let [title,ps]=chapters[i];current=i;pos=Math.max(0,Math.min(j,ps.length-1));font(0);main.innerHTML='<div class="page"><div class="bar"><a href="#library" aria-label="Библиотека">'+ic('back')+'<span>Библиотека</span></a><button aria-label="Оглавление" onclick="contents()">'+ic('book')+'Главы</button><button aria-label="Уменьшить" onclick="font(-2)">А−</button><button aria-label="Увеличить" onclick="font(2)">А+</button><button title="Системная озвучка" aria-label="Озвучить или остановить" id="talk" onclick="talk()">'+ic('listen')+'</button></div><div class="spread"><img class="picture" alt="Иллюстрация к сказке" src="'+photo(art[i])+'"><article class="copy"><div class="chapterName">Глава '+(i+1)+' из 34</div><h1>'+title+'</h1>'+ps.map((t,k)=>'<p id="p'+k+'">'+t.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</p>').join('')+'<div class="actions">'+(i?link('read/'+(i-1),ic('back')+'Назад'):'')+(i<33?link('read/'+(i+1),'Дальше'+ic('next')):link('library','К полке'))+'</div></article></div></div>';save('mark',i+'/'+pos);if(j){let t=++token;document.fonts.ready.then(()=>{if(mode==='read'&&current===i&&t===token)$('#p'+j)?.scrollIntoView()})}}
+function reader(i,j){let [title,ps]=chapters[i];current=i;pos=Math.max(0,Math.min(j,ps.length-1));font(0);main.innerHTML='<div class="page"><div class="bar"><a href="#library" aria-label="Библиотека">'+ic('back')+'<span>Библиотека</span></a><button aria-label="Оглавление" onclick="contents()">'+ic('book')+'Главы</button><button aria-label="Уменьшить" onclick="font(-2)">А−</button><button aria-label="Увеличить" onclick="font(2)">А+</button><button title="Системная озвучка" aria-label="Озвучить или остановить" id="talk" onclick="talk()">'+ic('listen')+'</button></div><div class="spread"><img class="picture" alt="Иллюстрация к сказке" src="'+photo(art[i])+'"><article class="copy"><div class="chapterName">Глава '+(i+1)+' из '+chapters.length+'</div><h1>'+title+'</h1>'+ps.map((t,k)=>'<p id="p'+k+'">'+t.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</p>').join('')+'<div class="actions">'+(i?link('read/'+(i-1),ic('back')+'Назад'):'')+(i<chapters.length-1?link('read/'+(i+1),'Дальше'+ic('next')):link('library','К полке'))+'</div></article></div></div>';save('mark',i+'/'+pos);if(j){let t=++token;document.fonts.ready.then(()=>{if(mode==='read'&&current===i&&t===token)$('#p'+j)?.scrollIntoView()})}}
 let anchor=null;
 function release(){if(anchor!==null){anchor=null;$('.aim')?.classList.remove('aim')}}
 for(const type of ['wheel','touchmove'])addEventListener(type,release,{passive:true});
@@ -71,6 +75,7 @@ addEventListener('keydown',e=>{if(['PageDown','PageUp','ArrowDown','ArrowUp','Ho
 addEventListener('pointerdown',e=>{if(e.clientX>=document.documentElement.clientWidth)release()});
 window.onscroll=()=>{if(anchor!==null||mode!=='read'||window.speechSynthesis?.speaking||dlg.open)return;let k=all('.copy p').findIndex(p=>p.getBoundingClientRect().bottom>innerHeight*.32);if(scrollY+innerHeight>=document.documentElement.scrollHeight-3&&scrollY>0)k=chapters[current][1].length-1;if(k>=0){pos=k;updateArt(k);save('mark',current+'/'+pos);let parts=location.hash.split('/');parts[2]=pos;history.replaceState(null,'',parts.join('/'))}};
 function render(){anchor=null;stop();stop=()=>{};halt();dlg.close();let [n,i,j]=location.hash.slice(1).split('/');mode=n;document.title=(n==='read'?chapters[+i]?.[0]:names[paths.indexOf(n)]||({valley:'Путешествие',book:'Тэранатэ',explore:'Долина Тэ',home:'Начало'}[n]||'Сказка'))+' | Живой Север';window.scrollTo(0,0);
+if(n==='books')return bookRoute();
 if(n==='atelier')return album();
 if(n==='card')return card(+i);
 if(n==='words'){document.title='Словарик воды | Живой Север';return lexicon()}
@@ -84,7 +89,11 @@ if(source==='craft'&&units[+i]&&/^[0-3]$/.test(where)){
  if(['map','library','nature'].includes(source)){
  let ret=$('.bar a');ret.href='#'+(source==='map'&&/^[012]$/.test(where)?'explore/map/place/'+where:source);
  ret.innerHTML=ic('back')+'<span>'+({map:'Карта',library:'К поиску',nature:'К природе'})[source]+'</span>';ret.ariaLabel=ret.textContent
- }if(units[+i])attachUnit(+i,+j||0);return}
+ }if(units[+i])attachUnit(+i,+j||0);
+ if(libraryBooks.get('teranate').tasks[i]){
+ $('.copy .actions').insertAdjacentHTML('beforebegin','<a class="conclude" href="'+route('teranate',+i,'finish',chapters[i][1].length-1)+'">Подвести итог</a>');
+ if(source==='place'&&+i===0){const a=$('.bar a');a.href='#'+(get('valleyReturn')||'explore/0');a.innerHTML=ic('back')+'К рисунку'}
+ }return}
 if(n==='wild'&&/^[012]$/.test(i))return natureWalk(+i);if(n==='journal')return fieldbook.open(+i);if(n==='story'&&gallery[i])return watch(Math.max(0,Math.min(+j||0,gallery[i].length-1)),+i);if(n==='watch'){watch(Math.min(11,Math.max(0,parseInt(i)||0)));return}if(n==='order')return explore(0);if(n==='look'&&units[+i])return look(+i,+j||0);if(n==='try'&&units[+i])return exercise(+i);if(n==='book')return desk();if(n==='explore')return explore(+i||0);if(n==='quiz')return explore(0);
 if(n==='nature')return northern();if(n==='map')return explore(0);
 if(n==='valley'){stage(n,valley());const menu=$('header nav');menu.classList.add('shortnav');menu.replaceChildren(menu.lastElementChild);if(get('mark')||get('film'))menu.insertAdjacentHTML('afterbegin','<a href="#book">Тэранатэ</a>')}else if(n==='library'){stage(n,'<img class="shelf" src="ui/shelf.svg" alt="Библиотека"><label class="find">'+ic('search')+'<input id="searchBox" type="search" aria-label="Поиск" placeholder="Книга, герой или глава"><button id="resetFind" type="button" aria-label="Очистить поиск">'+ic('close')+'</button></label><div class="books"></div>');$('#searchBox').value=query;$('#resetFind').onclick=e=>{e.preventDefault();query=$('#searchBox').value='';shelf();$('#searchBox').focus()};$('#searchBox').onkeydown=e=>{if(e.key==='Enter')$('.books a')?.click()};$('#searchBox').oninput=e=>{query=e.target.value;shelf()};shelf()}
