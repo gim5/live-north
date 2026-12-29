@@ -14,11 +14,7 @@ task:'Варежка в подарок'}
 };
 function attachUnit(i,j){
  let u=units[i],wrap=$('.live-image');wrap.querySelector('img').alt=u.alt;
- wrap.insertAdjacentHTML('beforeend','<a class="openbook" href="#look/'+i+'/'+j+'">'+ic('compass')+'Исследовать</a>');$('#talk')?.remove();
- $('.bar').insertAdjacentHTML('beforeend','<a class="jumpfilm" href="#story/'+i+'/0">'+ic('play')+'Смотреть</a>');
- $('.bar').insertAdjacentHTML('beforeend','<a class="toArt" aria-label="Исследовать" href="#look/'+i+'/'+pos+'">'+ic('compass')+'</a>');
  updateArt(pos);
- $('.copy .actions').insertAdjacentHTML('afterbegin','<a class="pill" href="#look/'+i+'/0">Исследовать главу'+''+'</a>')
 }
 const threadColors=['#ab412c','#165953','#375480','#7c3e60'];
 function gift(e){

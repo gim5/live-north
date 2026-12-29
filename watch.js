@@ -5,10 +5,12 @@ function watch(start,c=0){const initial=location.hash;
  document.title=title+' / Тэранатэ';
  const W=824,H=458,frames=[],a=new Audio(),low=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let frame=-1,ended=false,raf,old=0,sub=true,soundOn=true,env,bed,filter,vol,lastBeat=0,alive=true,wave=null,tag='',showUntil=0,now=0,hold=0;
- main.innerHTML='<section class="movie"><div class="filmhead"><a href="#book">'+ic('back')+'Тэранатэ</a><a class="trailFilm" href="#explore/film/0/0">'+ic('compass')+'Долина</a><details class="opts"><summary aria-label="Настройки">•••</summary><div><a href="#journal/0/book">Дневник</a><a id="readHere">'+ic('book')+'Читать</a></div></details></div><div class="screen"><canvas width="1920" height="1080" aria-label="Иллюстрация"></canvas><div class="subtitle"></div><button class="cue"></button><div class="gate"></div></div><div class="rail">'+scenes.map((v,i)=>'<button aria-label="'+(i+1)+'. '+v.title+'" title="'+v.title+'"></button>').join('')+'</div><div class="transport"><div class="travel"><button id="older" aria-label="Предыдущий кадр">'+ic('back')+'</button><button class="prime" id="run">Смотреть</button><button id="later" aria-label="Следующий кадр">'+ic('next')+'</button></div><span class="clock"></span><div class="movetools"><button id="voiceBtn">Голос</button><button id="fxBtn">Звуки</button><button id="cc">Текст</button><button id="fs">На весь экран</button></div></div></section>';
+ main.innerHTML='<section class="movie"><div class="filmhead"><a href="#book">'+ic('back')+'Тэранатэ</a><a class="trailFilm" href="#explore/film/0/0">'+ic('compass')+'Исследовать</a><details class="opts"><summary aria-label="Настройки">•••</summary><div><a href="#journal/0/book">Дневник</a><a id="readHere">'+ic('book')+'Читать</a></div></details></div><div class="screen"><canvas width="1920" height="1080" aria-label="Иллюстрация"></canvas><div class="subtitle"></div><button class="cue"></button><div class="gate"></div></div><div class="rail">'+scenes.map((v,i)=>'<button aria-label="'+(i+1)+'. '+v.title+'" title="'+v.title+'"></button>').join('')+'</div><div class="transport"><div class="travel"><button id="older" aria-label="Предыдущий кадр">'+ic('back')+'</button><button class="prime" id="run">Смотреть</button><button id="later" aria-label="Следующий кадр">'+ic('next')+'</button></div><span class="clock"></span><div class="movetools"><button id="voiceBtn">Голос</button><button id="fxBtn">Звуки</button><button id="cc">Текст</button><button id="fs">На весь экран</button></div></div></section>';
  const canvas=$('.screen canvas'),ctx=canvas.getContext('2d'),gate=$('.gate'),line=$('.subtitle'),cue=$('.cue'),run=$('#run'),rail=all('.rail button'),readerLink=$('#readHere');
  const root=$('.movie'),opts=$('.opts');
  const trip=$('.trailFilm');
+ const logLink=opts.querySelector('a');
+ logLink.onclick=()=>{const h=bookmark()||location.hash.slice(1);logLink.href='#journal/'+(c?c+7:0)+'/'+h};
  function bookmark(){if(!alive||frame<0||ended)return;let h=(c?'story/'+c:'watch')+'/'+frame+'/'+Math.round(a.currentTime*1000);save('film',h);return h}
 let second=-1;a.ontimeupdate=()=>{if(!a.paused&&Math.floor(a.currentTime)!==second){second=Math.floor(a.currentTime);bookmark()}};
 addEventListener('pagehide',bookmark);
@@ -68,7 +70,7 @@ if(c){trip.onclick=()=>{const h=bookmark()||'story/'+c+'/'+frame+'/0';history.re
  }
  a.onerror=()=>{if(alive)gate.innerHTML='<h2>Не удалось включить звук</h2><a class="prime" href="'+readerLink.href+'">Читать</a>'};
  a.onplay=()=>{run.textContent='Пауза';show()};a.onpause=()=>{if(a.currentTime&&!a.ended)bookmark();show();run.textContent='Продолжить';noise(0)};
- a.onended=()=>{if(frame<last)load(frame+1,true);else{ended=true;save('film','');show();gate.innerHTML=c?'<h2>'+units[c].title+'</h2><a class="prime" href="#look/'+c+'/0">Исследовать главу'+''+'</a><a href="#read/'+(c+1)+'">К следующей главе →</a>':'<h2>Теперь это её дом.</h2><a class="prime" href="#explore/10">Гулять по долине</a><a href="#read/1">К следующей главе →</a>';run.textContent='Сначала'}};
+ a.onended=()=>{if(frame<last)load(frame+1,true);else{ended=true;save('film','');show();gate.innerHTML=c?'<h2>'+units[c].title+'</h2><a class="prime" href="#look/'+c+'/'+frame+'/film/0">Исследовать'+''+'</a><a href="#read/'+(c+1)+'">К следующей главе →</a>':'<h2>Теперь это её дом.</h2><a class="prime" href="#explore/film/11/0">Исследовать</a><a href="#read/1">К следующей главе →</a>';run.textContent='Сначала'}};
  gate.onclick=e=>{if(e.target.closest('button'))play()};run.onclick=toggle;
  function seek(i){if(i>=0&&i<=last)load(i,!a.paused)}
  rail.forEach((b,k)=>b.onclick=()=>seek(k));$('#older').onclick=()=>seek(frame-1);$('#later').onclick=()=>seek(frame+1);
@@ -81,5 +83,5 @@ if(c){trip.onclick=()=>{const h=bookmark()||'story/'+c+'/'+frame+'/0';history.re
  document.addEventListener('keydown',keys);stop=()=>{if(!a.paused||a.currentTime)bookmark();removeEventListener('pagehide',bookmark);document.removeEventListener('fullscreenchange',fullscreenText);alive=false;clearTimeout(hold);cancelAnimationFrame(raf);a.onended=null;a.onpause=null;a.pause();env?.close();document.removeEventListener('keydown',keys)};
  load(start||0,false);
  const stamp=Number(initial.split('/')[c?3:2]);
- if(stamp>0){a.currentTime=stamp/1000;gate.innerHTML='<button class="prime">'+ic('play')+'Продолжить</button>'}else gate.innerHTML='<h2>'+title+'</h2><button class="prime">'+ic('play')+(start?'Продолжить':'Начать')+'</button>';draw(performance.now())
+ if(stamp>0){history.replaceState(null,"",initial);a.currentTime=stamp/1000;gate.innerHTML='<button class="prime">'+ic('play')+'Продолжить</button>'}else gate.innerHTML='<h2>'+title+'</h2><button class="prime">'+ic('play')+(start?'Продолжить':'Начать')+'</button>';draw(performance.now())
 }

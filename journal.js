@@ -124,13 +124,13 @@ const fieldbook=(()=>{
  function open(i){
  if(!leaves[i])i=last;
  if(ambient){audio.suspend();ambient=false}const from=location.hash.slice(1).split('/').slice(2).join('/')||'book';
- const back=/^(look|try|wild|explore|book|home|library|valley|language|nature|map)(\/(map|nature|winter|book|film|step|library|explore|place|\d+)){0,10}$/.test(from)?from:'book';
+ const back=/^(story|watch|atelier|look|try|wild|explore|book|home|library|valley|language|nature|map)(\/(map|nature|winter|book|film|step|library|explore|place|\d+)){0,10}$/.test(from)?from:'book';
  document.title='Дневник исследователя';
  main.innerHTML='<section class="logbook">'+journalHeader(back)+'<div class="folio"></div></section>';
  const folio=$('.folio'),player=new Audio();
  $('#indexNote').onclick=()=>{modal('<h2>Мои страницы</h2>'+leaves.map((l,n)=>'<button class="row" data-leaf="'+n+'"><img alt="" src="'+photo(n>=8?l[1]:'frame'+l[1])+'"><span>'+l[0]+'<small>'+(entry(n).lines.length||entry(n).note||entry(n).words?.some(x=>x?.trim())||entry(n).color!=null||entry(n).pattern!=null||entry(n).toWhom||entry(n).wish||entry(n).spot||entry(n).trace?'Есть моя запись':entry(n).visited?(n>=5?'Открытие':'Здесь я был'):'Заглянуть')+'</small></span></button>').join(''));all('[data-leaf]').forEach(b=>b.onclick=()=>{dlg.close();page(+b.dataset.leaf)})};
  function page(n){
- i=last=n;history.replaceState(null,'','#journal/'+n+'/'+back);player.pause();player.onended=null;
+ i=last=n;history.replaceState(null,'','#journal/'+n+'/'+back);$('.albumGo').href='#atelier/'+location.hash.slice(1);player.pause();player.onended=null;
  const [name,pic,sub,q,clip,line]=leaves[i],e=entry(i);
  const colors=['#234442','#3d699e','#b6492d','#c38819','#714569'];
  folio.innerHTML='<section class="leaf leftleaf"><small>Тэранатэ &nbsp; / &nbsp; '+(i>=8?'Глава '+(i-6):i>=5?'Природа Севера':'Новый дом')+'</small><h1>'+name+'</h1><figure><img alt="'+name+'" src="'+photo(i>=8?pic:'frame'+pic)+'">'+(i===1&&e.trace?'<img class="trace" alt="Мой путь" src="'+e.trace+'">':'')+'</figure><h2>'+sub+'</h2><p>'+q+'</p><div class="listenrow"><button id="listenNote">'+ic('listen')+'Из сказки</button><a href="#explore/book/'+(i<3?i:'')+'">'+ic('compass')+'К месту</a></div></section><section class="leaf rightleaf"><h2>Моя зарисовка</h2><canvas width="840" height="420" aria-label="Поле для рисунка"></canvas><div class="pens">'+colors.map((v,k)=>'<button aria-label="'+['Зелёный','Синий','Красный','Охра','Фиолетовый'][k]+'" style="--ink:'+v+'" aria-pressed="'+(k===0)+'"></button>').join('')+'<button id="undoNote" aria-label="Отменить штрих">↶</button></div><textarea maxlength="180" aria-label="Мои заметки" placeholder="Я заметил…"></textarea><small id="savedNote" role="status"></small></section><footer><button id="prevNote">'+ic('back')+'Назад</button><span>'+(i+1)+' / '+leaves.length+'</span><button id="nextNote">Дальше'+ic('next')+'</button></footer>';
