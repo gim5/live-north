@@ -1,0 +1,171 @@
+const walks=[
+ {title:'Выше леса',name:'Подняться на сопку',link:'К избушке',pic:14,clip:4,line:0,ask:'Как меняется лес?',note:'Нарисуй склон. Где у деревьев ветки соприкасаются, а где между ними видно озеро?',steps:[
+ [12,'У подножия','В сказке дом Тэ стоит на границе тайги и тундры. Посмотри, как тесно растут деревья в тайге. Что станет видно, если подняться выше?','Подняться выше'],
+ [13,'Лесотундра','Между деревьями теперь больше места. Сквозь редкие берёзки видно озеро. Запомни его очертания.','На вершину'],
+ [14,'Горная тундра','Посмотри под ноги. Среди камней стелются низкие растения. Сравни вершину с подножием. Что стало с высокими деревьями?','Спуститься']]},
+ {title:'Путь капли',name:'За каплей',link:'К ручью',pic:16,clip:2,line:4,ask:'Куда течёт вода?',note:'Нарисуй камень и две дорожки воды вокруг него. Где они встретятся?',steps:[
+ [14,'Высоко на сопке','Весной солнце пригревает снег. Представь, что Тэ стала каплей талой воды. Куда её потянет сила тяжести?','Отпустить каплю'],
+ [16,'Между камнями','Вода бежит вниз по склону. Маленькие струйки соединяются в ручей. Выбери, с какой стороны капля обогнёт камень.','Слева'],
+ [11,'У озера','В нашей долине ручей впадает в озеро. Взгляни на сопку за водой. Какой путь проделала капля от снега до озера?','Ещё раз']]},
+ {title:'Ягель',name:'По следам Антэ',link:'К озеру',pic:15,clip:10,line:1,ask:'Что под снегом?',note:'Нарисуй веточку ягеля. Как Антэ доберётся до неё после снегопада?',steps:[
+ [10,'Что летит из-под копыт?','В сказке Антэ мчится по тундре, и из-под копыт разлетается светлый ягель. Как олень найдёт его зимой?','Посмотреть зимой'],
+ [15,'Под снежным одеялом','Проведи пальцем или мышкой по снегу. Так северный олень разгребает его копытами в поисках еды.','Разгрести снег'],
+ [15,'Нашёлся ягель!','Видишь светлые веточки? Их называют оленьим мхом, хотя это лишайники. Зимой они служат северному оленю кормом.','Ещё раз']]}
+];
+function natureWalk(id){
+ const w=walks[id],from=location.hash.split('/').slice(2).join('/');
+ const originPath=from.replace(/\/step\/[012]$/,'');
+ const origin=/^(winter|nature|library|explore(\/(map|nature|book|film|\d+)){0,4})$/.test(originPath)?originPath:'explore/book';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let tried=new Set(),step=0,timer,locked=false,visited=new Set();
+ document.title=w.title+' | Живой Север';
+ main.innerHTML='<section class="nature"><div class="over"><a href="#'+origin+'/place/'+id+'">'+ic('back')+w.link+'</a><a href="#journal/'+(5+id)+'/'+origin+'">'+ic('book')+'Дневник</a></div><div class="field"><img alt=""><canvas width="960" height="540" hidden></canvas><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 960 540" aria-hidden="true"></svg></div><section class="narr"><div aria-live="polite" aria-atomic="true"><h1></h1><p></p></div><div class="nactions"><button class="advance"></button><button class="rightway" hidden>Справа</button><a class="record" hidden>Открыть запись</a></div><small role="status"></small></section></section>';
+ const root=$('.nature'),im=$('.field img'),canvas=$('.field canvas'),ctx=canvas.getContext('2d'),svg=$('.field svg'),go=$('.advance'),right=$('.rightway'),record=$('.record');
+ const prev=$('.over a');
+ if(originPath==='winter'){prev.href='#'+returnLook(2);prev.textContent='К Тэ'}else if(['nature','library'].includes(origin)){prev.href='#'+origin;prev.innerHTML=ic('back')+(origin==='nature'?'К природе':'К поиску')}
+ record.href='#journal/'+(id+5)+'/'+origin;
+ let unroll; function show(k){
+ step=k;locked=false;$('.compareHill')?.remove();$('.finishDrop')?.remove();
+ if(k===0)tried.clear();
+ go.hidden=false;
+ const here='wild/'+id+'/'+origin+'/step/'+k;
+ history.replaceState(null,'','#'+here);
+ record.href=$('.over a:last-child').href='#journal/'+(5+id)+'/'+here;
+ let [pic,title,copy,button]=w.steps[k];unroll?.();im.src=photo('frame'+pic);unroll=currentOn(im,'frame'+pic);im.alt=title;root.style.setProperty('--forest','url("'+im.src+'")');
+ if(!reduced)im.animate([{opacity:.55},{opacity:1}],{duration:350});
+ $('.narr h1').textContent=title;$('.narr p').textContent=copy;go.textContent=button;
+ right.hidden=!(id===1&&k===1);record.hidden=k!==2;canvas.hidden=!(id===2&&k===1);svg.replaceChildren();
+ if(!canvas.hidden)snow();
+ if(id===0&&k>0){
+  const compare=document.createElement('button');compare.className='compareHill';compare.textContent='У подножия';go.after(compare);
+  let low=false;compare.onclick=()=>{
+   low=!low;unroll?.();im.src=photo('frame'+(low?12:pic));unroll=currentOn(im,'frame'+(low?12:pic));im.alt=low?'Лес у подножия':title;
+   $('.narr h1').textContent=low?'У подножия':title;
+   $('.narr p').textContent=low?'Посмотри, сколько неба видно между деревьями. Что изменилось выше по склону?':copy;
+   compare.textContent=low?'Вернуться выше':'У подножия';
+   go.hidden=low;record.hidden=low||k!==2
+  }
+ }
+ if(id===1&&k===1){
+  const finish=document.createElement('button');finish.className='finishDrop';finish.hidden=true;finish.textContent='К озеру';right.after(finish);finish.onclick=()=>show(2)
+ }
+ if(id===1&&k===2&&tried.size===2)$('.narr p').textContent='Капли обогнули камень с разных сторон и встретились в ручье. Нарисуй в дневнике, где их пути сошлись.';
+ 
+ $('.narr small').textContent=k===2?(fieldbook.find(5+id)?'Открытие в дневнике':'Запись доступна до закрытия страницы'):'';
+ if(k===2&&id===1)go.focus({preventScroll:true});
+ }
+ function snow(){
+ visited.clear();ctx.globalCompositeOperation='source-over';const grad=ctx.createLinearGradient(0,0,180,540);grad.addColorStop(0,'#a8c9df');grad.addColorStop(.46,'#fffdf4');grad.addColorStop(1,'#b1d0e7');ctx.fillStyle=grad;ctx.fillRect(0,0,960,540);
+ for(let i=0;i<19000;i++){ctx.fillStyle=i%2?'#ffffff7d':'#39638218';ctx.fillRect(Math.random()*960,Math.random()*540,2,2)}
+ ctx.globalCompositeOperation='destination-out'
+ }
+ function uncover(e){
+ if(canvas.hidden||!canvas.hasPointerCapture(e.pointerId))return;
+ let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*540/r.height;
+ if(x<0||y<0||x>960||y>540)return;
+ ctx.beginPath();ctx.arc(x,y,85,0,Math.PI*2);ctx.fill();
+ visited.add(Math.floor(x/85)+12*Math.floor(y/85));if(visited.size>=6){
+ $('.narr p').textContent='Рассмотри веточки в проталине. На что они похожи? Можешь расчистить ещё немного снега.';
+ go.textContent='Что это?'
+ }
+ }
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);uncover(e)};canvas.onpointermove=uncover;
+ function next(side){
+ if(locked)return;
+ if(id===1&&step===1){
+ locked=true;tried.add(side);go.disabled=right.disabled=true;$('.finishDrop').hidden=true;
+ const d='M 480 5 Q 495 36 478 78 '+(side?'C 735 106 700 284 519 336':'C 239 100 252 277 445 336')+' Q 477 354 485 386';
+ if(tried.size===2){
+ const first=svg.firstChild?.getAttribute('d');
+ if(first&&!svg.querySelector('.past'))svg.dataset.first=first;
+ }
+ svg.innerHTML='<path d="'+d+'" stroke="#123f55" stroke-width="12" fill="none"/><path d="'+d+'" stroke="#a0f4fc" stroke-width="6" fill="none"/><circle r="15" fill="#edfff8" stroke="#1b6171" stroke-width="5"/>';
+ const path=svg.firstChild,dot=svg.lastChild;
+ if(tried.size===2){
+ const ghost=path.cloneNode();ghost.setAttribute('d',svg.dataset.first);ghost.setAttribute('class','past');ghost.setAttribute('stroke','#fff3bf');ghost.setAttribute('stroke-width','7');ghost.setAttribute('stroke-dasharray','13 8');svg.prepend(ghost)
+ }
+ let t=performance.now();function roll(now){let f=reduced?1:Math.min(1,(now-t)/1650),p=path.getPointAtLength(f*path.getTotalLength());dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);if(f<1)raf=requestAnimationFrame(roll);else {
+ locked=false;go.disabled=right.disabled=false;
+ go.hidden=tried.has(false);right.hidden=tried.has(true);$('.finishDrop').hidden=false;
+ $('.narr p').textContent=tried.size===2?'Проследи обе дорожки. Где они снова становятся одной?':'Как думаешь, куда попадёт капля с другой стороны? Попробуй и сравни.';
+ (go.hidden?(right.hidden?$('.finishDrop'):right):go).focus({preventScroll:true})
+ }}roll(t)
+ }else show((step+1)%3)
+ }
+ let raf;go.onclick=()=>next(false);right.onclick=()=>next(true);
+ stop=()=>{unroll?.();clearTimeout(timer);cancelAnimationFrame(raf)};show(Number(from.match(/step\/([012])$/)?.[1])||0);$('.narr h1').tabIndex=-1;$('.narr h1').focus({preventScroll:true})
+}
+const fieldbook=(()=>{
+ const leaves=[
+ ['Избушка Тэ',5,'Где прячется домик?','По какой примете ты узнаешь дом издалека? Нарисуй её или расскажи о ней.',4,1],
+ ['Дорога ручья',2,'Если бы я был водой…','Как Тэ обогнула камень? Нарисуй другой путь воды.',2,4],
+ ['Между сопками',11,'Мой первый взгляд на долину','Где ты остановишься с Антэ? Расскажи, что видно и слышно в этом месте.',11,1],
+ ['Каднярк',1,'Одно место, разные имена','Как саамы называли полуостров в сказке? Подпиши свою карту.',1,2],
+ ['Олень Антэ',8,'Первая встреча','Как ты думаешь, почему Тэ доверилась Антэ? Попробуй нарисовать его глаза.',8,0]
+ ];
+ leaves.push(...walks.map(w=>[w.title,w.pic,w.ask,w.note,w.clip,w.line]));
+ leaves.push(['Моя тундра',12,'Голос тундры','Что тебе рассказали скалы, ручей или солнце?'],['Варежка в подарок',8,'Мой подарок','Что согревает в полярную ночь?']);
+ const records={},key='journal.teranate.1.';
+ let last=0;
+ function entry(i){
+ if(!records[i]){try{records[i]=JSON.parse(get(key+i))}catch{}records[i]||={note:'',lines:[],visited:false}}
+ return records[i]
+ }
+ function keep(i){
+ let ok=false;try{localStorage.setItem(scope+key+i,JSON.stringify(entry(i)));ok=true}catch{}
+ const msg=$('#savedNote');if(msg)msg.textContent=ok?'Записи сохраняются в этом браузере':'Только до закрытия страницы';
+ return ok
+ }
+ function find(i){last=i;entry(i).visited=true;return keep(i)}
+ function river(c,saveIt){
+ if(saveIt){entry(1).trace=c.toDataURL();return keep(1)}
+ const src=entry(1).trace;if(!src)return;const im=new Image;im.onload=()=>{if(c.isConnected&&entry(1).trace===src)c.getContext('2d').drawImage(im,0,0,c.width,c.height)};im.src=src
+ }
+ function open(i){
+ if(!leaves[i])i=last;
+ if(ambient){audio.suspend();ambient=false}const from=location.hash.slice(1).split('/').slice(2).join('/')||'book';
+ const back=/^(look|try|wild|explore|book|home|library|valley|language|nature|map)(\/(map|nature|winter|book|film|step|library|explore|place|\d+)){0,10}$/.test(from)?from:'book';
+ document.title='Дневник исследователя';
+ main.innerHTML='<section class="logbook">'+journalHeader(back)+'<div class="folio"></div></section>';
+ const folio=$('.folio'),player=new Audio();
+ $('#indexNote').onclick=()=>{modal('<h2>Мои страницы</h2>'+leaves.map((l,n)=>'<button class="row" data-leaf="'+n+'"><img alt="" src="'+photo(n>=8?l[1]:'frame'+l[1])+'"><span>'+l[0]+'<small>'+(entry(n).lines.length||entry(n).note||entry(n).words?.some(x=>x?.trim())||entry(n).color!=null||entry(n).pattern!=null||entry(n).toWhom||entry(n).wish||entry(n).spot||entry(n).trace?'Есть моя запись':entry(n).visited?(n>=5?'Открытие':'Здесь я был'):'Заглянуть')+'</small></span></button>').join(''));all('[data-leaf]').forEach(b=>b.onclick=()=>{dlg.close();page(+b.dataset.leaf)})};
+ function page(n){
+ i=last=n;history.replaceState(null,'','#journal/'+n+'/'+back);player.pause();player.onended=null;
+ const [name,pic,sub,q,clip,line]=leaves[i],e=entry(i);
+ const colors=['#234442','#3d699e','#b6492d','#c38819','#714569'];
+ folio.innerHTML='<section class="leaf leftleaf"><small>Тэранатэ &nbsp; / &nbsp; '+(i>=8?'Глава '+(i-6):i>=5?'Природа Севера':'Новый дом')+'</small><h1>'+name+'</h1><figure><img alt="'+name+'" src="'+photo(i>=8?pic:'frame'+pic)+'">'+(i===1&&e.trace?'<img class="trace" alt="Мой путь" src="'+e.trace+'">':'')+'</figure><h2>'+sub+'</h2><p>'+q+'</p><div class="listenrow"><button id="listenNote">'+ic('listen')+'Из сказки</button><a href="#explore/book/'+(i<3?i:'')+'">'+ic('compass')+'К месту</a></div></section><section class="leaf rightleaf"><h2>Моя зарисовка</h2><canvas width="840" height="420" aria-label="Поле для рисунка"></canvas><div class="pens">'+colors.map((v,k)=>'<button aria-label="'+['Зелёный','Синий','Красный','Охра','Фиолетовый'][k]+'" style="--ink:'+v+'" aria-pressed="'+(k===0)+'"></button>').join('')+'<button id="undoNote" aria-label="Отменить штрих">↶</button></div><textarea maxlength="180" aria-label="Мои заметки" placeholder="Я заметил…"></textarea><small id="savedNote" role="status"></small></section><footer><button id="prevNote">'+ic('back')+'Назад</button><span>'+(i+1)+' / '+leaves.length+'</span><button id="nextNote">Дальше'+ic('next')+'</button></footer>';
+ if(e.spot)drawMark(folio.querySelector('figure'),e.spot);
+ const place=$('.listenrow a');
+ if(i>=8)journalCreation(i,e);else if(i>=5){place.href='#wild/'+(i-5)+'/'+(back.startsWith('explore')?back.replace(/\/place\/\d+$/,''):'explore/book');place.innerHTML=ic('compass')+'Исследовать'}else if(i>=3){place.href='#watch/'+pic;place.innerHTML=ic('play')+'К эпизоду'}
+ else place.innerHTML=ic('compass')+['К избушке','К ручью','К озеру'][i];
+ if(i<3)place.href='#explore/book/place/'+i;
+ $('#prevNote').disabled=!n;$('#nextNote').disabled=n===leaves.length-1;
+ $('#prevNote').onclick=()=>page(i-1);$('#nextNote').onclick=()=>page(i+1);
+ const area=$('.folio textarea');area.placeholder=['Я узнаю дом по…','Моя капля обогнула…','Здесь я слышу…','У полуострова два имени…','Я думаю, Тэ…','Чем выше, тем…','Оба пути…','Ягель похож на…','Я представляю…','Я выбрал этот узор, потому что…'][n];area.value=e.note;area.oninput=()=>{e.note=area.value;keep(n)};
+ keep(n);
+ const c=$('.folio canvas'),g=c.getContext('2d');let ink=0,stroke;
+ function draw(s){g.lineJoin=g.lineCap='round';g.lineWidth=7;g.strokeStyle=colors[s[0]];g.beginPath();g.moveTo(s[1],s[2]);g.lineTo(s[1]+.1,s[2]);for(let k=3;k<s.length;k+=2)g.lineTo(s[k],s[k+1]);g.stroke()}
+ function redraw(){g.clearRect(0,0,c.width,c.height);e.lines.forEach(draw);$('#undoNote').disabled=!e.lines.length}
+ redraw();
+ all('.pens button[aria-pressed]').forEach((b,k)=>b.onclick=()=>{$('.pens [aria-pressed=true]').setAttribute('aria-pressed','false');ink=k;b.setAttribute('aria-pressed','true')});
+ function point(ev){let r=c.getBoundingClientRect();return [Math.round((ev.clientX-r.left)*840/r.width),Math.round((ev.clientY-r.top)*420/r.height)]}
+ c.onpointerdown=ev=>{if(!ev.isPrimary)return;c.setPointerCapture(ev.pointerId);stroke=[ink,...point(ev)];e.lines.push(stroke);draw(stroke)};
+ c.onpointermove=ev=>{if(stroke&&ev.isPrimary){stroke.push(...point(ev));draw([ink,...stroke.slice(-4)])}};
+ c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>{if(stroke){stroke=null;keep(n);redraw()}};
+ $('#undoNote').onclick=()=>{e.lines.pop();redraw();keep(n)};
+ if(n>=8){window.scrollTo(0,0);return}
+ const listen=$('#listenNote'),copy=$('.folio p');
+ function reset(){listen.innerHTML=ic('listen')+'Из сказки';copy.textContent=q}
+ listen.onclick=()=>{if(!player.paused||listen.dataset.read){delete listen.dataset.read;player.pause();reset();return}
+ const file='narration/'+clip+'.mp3';player.src=typeof resources==='undefined'?file:resources[file];player.currentTime=reel[clip].times[line];copy.textContent='«'+reel[clip].lines.slice(line).join(' ')+'»';listen.textContent='К вопросу';player.onended=reset;player.play().catch(()=>listen.dataset.read='1')};
+ window.scrollTo(0,0)
+ }
+ page(i);stop=()=>{player.pause();player.onended=null}
+ }
+ function drawMark(parent,point){
+ let dot=parent.querySelector('.myMark')||document.createElement('span');
+ dot.className='myMark';dot.setAttribute('aria-hidden','true');
+ dot.style.left=point[0]+'%';dot.style.top=point[1]+'%';parent.append(dot)
+ }
+ return {find,river,open,entry,keep,drawMark}
+})();

@@ -1,0 +1,44 @@
+
+.logbook{min-height:100svh;background:linear-gradient(#1023238c,#13241ce0),url(art/library.webp) center/cover fixed;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:10px 0 18px}
+.loghead{display:flex;align-items:center;justify-content:space-between;width:min(94vw,125svh,1210px);padding-bottom:8px}
+.loghead strong{font:400 clamp(18px,2.1vw,30px) literata}
+.folio{width:min(96vw,128svh,1240px);aspect-ratio:1.5;background:url(art/paper.webp) center/100% 100%;position:relative;display:grid;grid-template-columns:1fr 1fr;color:#234442;container-type:inline-size;box-shadow:0 12px 50px #0006}
+.leaf{position:absolute;top:11%;width:36%;height:74%;display:flex;flex-direction:column;justify-content:center;gap:1.2cqw;align-items:stretch}
+.leftleaf{left:10%}.rightleaf{right:10%}
+.folio h1,.folio h2,.folio p,.folio figure{margin:0}
+.folio h1{font:400 3.4cqw/1.15 literata}
+.folio h2{color:#943f29;font:600 2.85cqw/1.02 Caveat}
+.folio small{font-size:1.34cqw;color:#735238}
+.folio p{font:400 1.65cqw/1.42 literata}
+.folio figure{position:relative;transform:rotate(-2deg);border:.6cqw solid #fff9eb;box-shadow:0 3px 8px #5838204a;margin:1cqw 0}
+.folio figure img{display:block;width:100%;aspect-ratio:16/9}
+.folio figure .trace{position:absolute;inset:0}
+.folio figure:before{content:'';position:absolute;top:-1.35cqw;left:35%;width:30%;height:2.4cqw;transform:rotate(5deg);background:#d7b87d9e}
+.folio button,.folio a{padding:.45cqw;color:#214e49;font-size:1.55cqw}
+.folio button:hover,.folio a:hover{color:#963e25}
+.listenrow,.pens,.folio footer{display:flex;align-items:center;justify-content:space-between}
+.folio canvas{background:#fffcf288;outline:1px dashed #7f633d66;display:block;width:100%;aspect-ratio:2;touch-action:none;cursor:crosshair}
+.pens button{width:4.6cqw;height:4.6cqw;min-height:38px;min-width:36px}
+.pens button[aria-pressed]:before{content:'';width:2.5cqw;height:2.5cqw;background:var(--ink);border-radius:50%}
+.pens button[aria-pressed=true]:before{outline:2px solid var(--ink);outline-offset:3px}
+#undoNote{font:3.3cqw Georgia}
+.folio textarea{color:#203d40;border:0;background:repeating-linear-gradient(transparent 0 calc(3.2cqw - 1px),#70513347 calc(3.2cqw - 1px) 3.2cqw);font:500 2.6cqw/3.2cqw Caveat;resize:none;height:9.6cqw;padding:0;width:100%}
+.folio footer{position:absolute;bottom:7.5%;left:10%;width:80%;font-size:1.5cqw}
+[data-leaf] img{width:72px;height:53px;object-fit:cover;border-radius:4px}
+[data-leaf] small{display:block}
+@media(max-width:960px),(max-aspect-ratio:1/1){
+.logbook{justify-content:flex-start}.loghead{font-size:14px}.loghead strong{font-size:17px}.loghead span{display:none}
+.folio{display:block;width:min(95vw,580px);aspect-ratio:auto;background:#fff2d6;border:5px solid #6c3923;border-radius:14px;padding:6cqw 0 0}
+.leaf{position:static;width:auto;height:auto;margin:0 6cqw 5cqw;gap:3cqw}
+.folio small{font-size:14px}.folio h1{font-size:8cqw}.folio h2{font-size:7.4cqw}.folio p{font-size:18px}
+.folio button,.folio a{font-size:16px;min-height:44px}
+.folio footer{position:static;margin:auto;font-size:16px}.folio textarea{font-size:24px;line-height:32px;height:96px;background:repeating-linear-gradient(transparent 0 31px,#70513347 31px 32px)}
+.pens button[aria-pressed]:before{width:24px;height:24px}#undoNote{font-size:30px}
+}
+
+
+@media(max-width:500px){
+.grove .sky a{padding:7px 8px;font-size:14px;gap:4px}
+.loghead{gap:4px}.loghead strong{text-align:center}.loghead a{white-space:nowrap}
+}
+@media(min-width:961px) and (max-height:610px){.logbook .folio{width:min(96vw,900px)}}
