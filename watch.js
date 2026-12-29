@@ -3,7 +3,7 @@ function watch(start,c=0){const initial=location.hash;
  const title=chapters[c][0];
  if(ambient){audio.suspend();ambient=false}
  document.title=title+' / Тэранатэ';
- const W=824,H=458,frames=[],a=new Audio(),low=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const W=824,H=463.5,frames=[],a=new Audio(),low=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let frame=-1,ended=false,raf,old=0,sub=true,soundOn=true,env,bed,filter,vol,lastBeat=0,alive=true,wave=null,tag='',showUntil=0,now=0,hold=0;
  main.innerHTML='<section class="movie"><div class="filmhead"><a href="#book">'+ic('back')+'Тэранатэ</a><a class="trailFilm" href="#explore/film/0/0">'+ic('compass')+'Исследовать</a><details class="opts"><summary aria-label="Настройки">•••</summary><div><a href="#journal/0/book">Дневник</a><a id="readHere">'+ic('book')+'Читать</a></div></details></div><div class="screen"><canvas width="1920" height="1080" aria-label="Иллюстрация"></canvas><div class="subtitle"></div><button class="cue"></button><div class="gate"></div></div><div class="rail">'+scenes.map((v,i)=>'<button aria-label="'+(i+1)+'. '+v.title+'" title="'+v.title+'"></button>').join('')+'</div><div class="transport"><div class="travel"><button id="older" aria-label="Предыдущий кадр">'+ic('back')+'</button><button class="prime" id="run">Смотреть</button><button id="later" aria-label="Следующий кадр">'+ic('next')+'</button></div><span class="clock"></span><div class="movetools"><button id="voiceBtn">Голос</button><button id="fxBtn">Звуки</button><button id="cc">Текст</button><button id="fs">На весь экран</button></div></div></section>';
  const canvas=$('.screen canvas'),ctx=canvas.getContext('2d'),gate=$('.gate'),line=$('.subtitle'),cue=$('.cue'),run=$('#run'),rail=all('.rail button'),readerLink=$('#readHere');
@@ -43,6 +43,10 @@ if(c){trip.onclick=()=>{const h=bookmark()||'story/'+c+'/'+frame+'/0';history.re
  function load(i,autoplay){
  if(i<0||i>last)return;if(!c&&i===8)fieldbook.find(4);frame=i;ended=false;
  for(let j=i;j<=Math.min(last,i+1);j++)if(!frames[j]){let im=frames[j]=new Image;im.src=photo(c?gallery[c][j]:'frame'+j)}
+ if(c===2){
+ const extra=({1:'te5',5:'te8',7:'te14',9:'cabin'})[i];
+ if(extra&&!frames[extra]){frames[extra]=new Image;frames[extra].src=photo(extra)}
+ }
  lastBeat=-1;wave=null;tag='';showUntil=0;gate.innerHTML='';a.pause();if(c){readerLink.href='#read/'+c+'/'+i;trip.href='#look/'+c+'/'+i;history.replaceState(null,'','#story/'+c+'/'+i)}
  let f='narration/'+(c?'c'+c+'_':'')+i+'.mp3';a.src=typeof resources==='undefined'?f:resources[f];a.playbackRate=1;line.textContent='';$('#older').disabled=!i;$('#later').disabled=i===last;$('.clock').textContent=(i+1)+' / '+scenes.length+'　'+scenes[i].title;
  canvas.setAttribute('aria-label',scenes[i].title);canvas.style.cursor=tips[i]?'pointer':'default';rail.forEach((b,k)=>{b.setAttribute('aria-current',i===k);b.style.setProperty('--done',k<i?'100%':'0%')});if(autoplay)play();else run.textContent='Смотреть'
@@ -62,10 +66,10 @@ if(c){trip.onclick=()=>{const h=bookmark()||'story/'+c+'/'+frame+'/0';history.re
  readerLink.href='#read/'+c+'/'+(c?frame:para);
  let str=gate.innerHTML?'':v.lines[k];if(line.textContent!==str)line.textContent=str;
  let tip=gate.innerHTML?'':ms<showUntil&&tag?tag:(tips[frame]||"");if(cue.textContent!==tip)cue.textContent=tip;
- let painting=c?gallery[c][frame]:'frame'+frame;if(c===2){let extra=({1:f>.52?'te5':null,7:f>.56?'te14':null,9:f>.63?'cabin':null})[frame];if(extra){if(!frames[extra]){frames[extra]=new Image;frames[extra].src=photo(extra)}if(frames[extra].naturalWidth){im=frames[extra];painting=extra}}}if(!im.naturalWidth)return;const ratio=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*ratio,ih=im.naturalHeight*ratio;
+ let painting=c?gallery[c][frame]:'frame'+frame;if(c===2){let extra=({1:k>=1?'te5':null,5:k<1?'te8':null,7:k>=3?'te14':null,9:k>=1?'cabin':null})[frame];if(extra){if(!frames[extra]){frames[extra]=new Image;frames[extra].src=photo(extra)}if(frames[extra].naturalWidth){im=frames[extra];painting=extra}}}if(!im.naturalWidth){ctx.clearRect(0,0,W,H);return;}const ratio=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*ratio,ih=im.naturalHeight*ratio;
  ctx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);if(canvas.dataset.f!==im.src.slice(-40)){canvas.dataset.f=im.src.slice(-40);$('.screen').style.setProperty('--pic','url("'+im.src+'")');if(!low&&frame>0)canvas.animate([{opacity:.55},{opacity:1}],{duration:500})}
  if(!low){const id=painting;if(lanterns[id])firelight(ctx,id,t,W,H);if(rivers[id])ctx.drawImage(waterLayer(im,id,t),(W-iw)/2,(H-ih)/2,iw,ih)}
- if(!c&&frame===1&&ms>=showUntil){let s=['Терский берег','Лапландский','Биармия','Лаппония','Каднярк','Кольский полуостров'][[0,.13,.29,.45,.57,.72].filter(x=>x<=f).length-1];ctx.fillStyle='#ffedc9d9';ctx.fillRect(162,177,500,66);ctx.textAlign='center';ctx.font='34px Georgia';ctx.fillStyle='#503523';ctx.fillText(s,412,222)}
+ if(!c&&frame===1&&ms>=showUntil){let s=['Терский берег','Лапландский','Биармия','Лаппония','Каднярк','Кольский полуостров'][[0,3.35,7.26,9.05,12.15,15.92].filter(x=>x<=t).length-1];ctx.fillStyle='#ffedc9d9';ctx.fillRect(162,177,500,66);ctx.textAlign='center';ctx.font='34px Georgia';ctx.fillStyle='#503523';ctx.fillText(s,412,222)}
  if(wave){let [x,y,t0]=wave,u=(ms-t0)/1450;if(u>1)wave=null;else{shine(x,y,54,.9*(1-u));ctx.strokeStyle='rgba(255,245,188,'+(1-u)+')';ctx.lineWidth=2;for(let j=0;j<3;j++){let r=Math.max(0,u*166-j*24);ctx.beginPath();ctx.ellipse(x,y,r,r*.44,0,0,7);ctx.stroke()}}}
  }
  a.onerror=()=>{if(alive)gate.innerHTML='<h2>Не удалось включить звук</h2><a class="prime" href="'+readerLink.href+'">Читать</a>'};

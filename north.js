@@ -141,9 +141,9 @@ function makeRiver(){
  vec3 normal=normalize(vec3(grad*.57,1.));
  vec3 light=normalize(vec3(-.25,.44,1.));
  float glint=pow(max(0.,dot(normal,light)),21.);
- vec2 bend=grad*vec2(2.4,1.85)*depth*wet*(1.-.41*sea);
+ vec2 bend=grad*vec2(1.05,.82)*depth*wet*wet*(1.-.68*sea);
  vec3 col=texture2D(art,uv+bend/vec2(720.,405.)).rgb;
- col*=1.+.117*grad.y;col+=vec3(1.,.94,.76)*(.08+.17*col.r)*glint;
+ col*=1.+.057*grad.y;col+=vec3(1.,.94,.76)*(.035+.09*col.r)*glint*(1.-.45*sea);
  gl_FragColor=vec4(col*wet,wet);
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;gl.useProgram(program);
@@ -157,7 +157,7 @@ function makeRiver(){
  let last;
  return function(im,id,t){
  if(id!==last){canvas.width=Math.min(im.naturalWidth,1600);canvas.height=Math.round(canvas.width*9/16);gl.viewport(0,0,canvas.width,canvas.height);
- const m=document.createElement('canvas');m.width=720;m.height=405;let g=m.getContext('2d');g.filter='blur(2px)';g.fill(new Path2D(rivers[id]),'evenodd');
+ const m=document.createElement('canvas');m.width=720;m.height=405;let g=m.getContext('2d');g.filter='blur(4px)';g.fill(new Path2D(rivers[id]),'evenodd');
  send(0,im);send(1,m);gl.uniform1f(loc('rock'),+(id==='frame16'));gl.uniform1f(loc('stillSea'),['te0','te1','te3','frame0','frame6','frame7','frame8','frame11','frame13','frame14'].includes(id)?1:id==12?.2:0);last=id}
  gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLES,0,3);return canvas
  }
@@ -171,7 +171,7 @@ function waterLayer(im,id,t){
  if(layer.width!==1440){layer.width=1440;layer.height=810}
  const g=layer.getContext('2d');g.clearRect(0,0,1440,810);g.save();g.scale(2,2);g.clip(new Path2D(rivers[id]),'evenodd');
  for(let y=0;y<405;y+=1){const s=Math.sin(.21*y-3*t),v=Math.sin(.46*y-5*t);
- g.drawImage(im,0,Math.max(0,y-s*.95-v*.41)*im.naturalHeight/405,im.naturalWidth,im.naturalHeight/405,s*.82,y,720,1)}
+ g.drawImage(im,0,Math.max(0,y-s*.34-v*.15)*im.naturalHeight/405,im.naturalWidth,im.naturalHeight/405,s*.32,y,720,1)}
  g.restore();return layer
 }
 function currentOn(im,id){
@@ -186,13 +186,13 @@ function currentOn(im,id){
 }
 
 const lanterns={
- '8':[371,222,1],te4:[38,182,.95],te5:[465,143,.62],te8:[545,227,.95],te11:[526,201,1.3],te12:[43,154,.74],te13:[79,232,1.35],te15:[329,280,.9],cabin:[98,185,1.5],te14:[225,302,1],te10:[400,243,1]
+ '8':[371,222,1],te4:[38,182,.95],te5:[465,143,.62],te8:[545,227,.95],te11:[526,201,1.3],te13:[79,232,1.35],te15:[329,280,.9],cabin:[98,185,1.5],te14:[225,302,1],te10:[400,243,1]
 };
 function firelight(g,id,t,w,h){
  const lamp=lanterns[id];if(!lamp)return;
  g.save();g.scale(w/720,h/405);g.translate(lamp[0],lamp[1]);g.scale(lamp[2],lamp[2]);g.globalCompositeOperation='screen';
  const a=.5+.2*Math.sin(3*t)+.18*Math.sin(t*5.7)+.12*Math.cos(9*t);
- let grad=g.createRadialGradient(0,0,1,0,0,74+a*26);grad.addColorStop(0,'#ffecaf');grad.addColorStop(.28,'#ffb239ad');grad.addColorStop(1,'#ff8b1000');g.globalAlpha=.16+a*.29;g.fillStyle=grad;g.fillRect(-102,-102,204,204);
+ let grad=g.createRadialGradient(0,0,1,0,0,74+a*26);grad.addColorStop(0,'#ffecaf');grad.addColorStop(.28,'#ffb239ad');grad.addColorStop(1,'#ff8b1000');g.globalAlpha=.13+a*.17;g.fillStyle=grad;g.fillRect(-102,-102,204,204);
  if(id==8){g.globalAlpha=.59;g.fillStyle='#ffebb3';g.beginPath();g.moveTo(-2,8);g.quadraticCurveTo(-6,3,Math.sin(t*6)*2,-7-a*7);g.quadraticCurveTo(7,7,-2,8);g.fill()}
  g.restore()
 }
