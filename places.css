@@ -71,3 +71,13 @@
 .page .live-image a.openbook{display:none}
 .grove.far .paths button.found:before{background:#aafada}
 .movie:has(.gate:not(:empty)) .filmhead .opts{display:block}
+
+.studyPage{position:fixed;inset:0;overflow:auto;background:#faf3e2;color:#153738;padding:5vh 5vw;font:clamp(18px,2vw,23px)/1.6 literata,serif}
+.studyPage article{max-width:740px;margin:auto;overflow-wrap:anywhere}
+.studyPage h1{font-size:1.55em;line-height:1.25}
+.studyPage h2{font-size:1.1em}
+.studyPage textarea{display:block;width:100%;font:inherit;border:1px solid #76968f;background:#fffdf6;color:inherit;padding:12px;border-radius:14px}
+.studyPage summary,.studyPage label,.studyPage a,.conclude,.responses a{display:block;cursor:pointer;margin:16px 0;font:600 18px/1.5 onest,sans-serif}
+.studyPage a,.conclude,.responses a{background:#18524f;color:#fff4db;padding:12px 18px;border-radius:20px;overflow-wrap:anywhere}
+.studyPage footer{display:flex;justify-content:space-between;flex-wrap:wrap}
+.studyPage blockquote{margin:12px;border-left:3px solid #bc8742;padding-left:14px}
