@@ -44,7 +44,7 @@ dialog{background:#fff3dc;color:#193e37;border:4px solid #b98950}dialog p,dialog
 .grove{padding-top:0}.grove .vista{width:100%;height:100dvh}.grove .poem{position:absolute;padding:12px 0}.grove.near{flex-direction:row;align-items:center}.near .vista{width:55%;height:auto}.near .poem{position:relative;width:45%;padding:60px 10px 0;max-height:100dvh;overflow:auto;pointer-events:auto}.near .poem p{font-size:15px}.near h2{font-size:19px}.grove .sky{z-index:4}
 }
 
-@media(max-aspect-ratio:3/4){.grove{padding-top:15vh}.grove.near{padding-top:10vh}.grove .vista{aspect-ratio:1.32}.grove .paths button:first-child{left:20%!important}.grove .paths button:last-child{left:80%!important}.grove .poem{padding-top:4vh}.grove .poem p{max-width:28em}}
+@media(max-aspect-ratio:3/4){.grove{padding-top:15vh}.grove.near{padding-top:10vh}.grove .vista{aspect-ratio:1.32}.grove:not(.far) .paths button:first-child{left:20%!important}.grove:not(.far) .paths button:last-child{left:80%!important}.grove .poem{padding-top:4vh}.grove .poem p{max-width:28em}}
 @media(max-height:700px) and (orientation:portrait){.grove.near{padding-top:72px}}
 .grove .sky{pointer-events:none}.sky a{pointer-events:auto}
 

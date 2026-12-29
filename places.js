@@ -30,29 +30,33 @@ function look(i,j){
  const base='look/'+i+'/'+j+(film===null?'':'/film/'+film),k=parts.at(-2)==='place'?Number(parts.at(-1)):-1,r=list[k],here=base+(r?'/place/'+k:'');
  save('return'+i,here);
  const back=film===null?'read/'+i+'/'+j:'story/'+i+'/'+j+'/'+film;
- const book=e.discoveries??={},count=list.filter((_,n)=>book[n]?.result).length;
+ const book=e.discoveries??={};
  document.title=(r?r[4]:chapters[i][0])+' | Живой Север';
- main.innerHTML='<section class="roam '+(winter?'hearth ':'')+(r?'near':'far')+'"><nav><a href="#'+(r?base:back)+'">'+ic('back')+(r?area:film===null?'К тексту':'К фильму')+'</a><a href="#journal/'+id+'/'+here+'">'+ic('book')+'Дневник</a><a href="#try/'+i+(!winter&&r?'/'+k:'')+'">Мастерская</a></nav><div class="walk"><div class="land"><img class="view" alt="'+(r?r[0]:winter?'Тэ вяжет в избушке':'Тэ на берегу Баренцева моря')+'"><div class="spots"></div></div><article></article></div></section>';
- const land=$('.land'),im=$('.view'),spots=$('.spots'),panel=$('.walk article'),voice=new Audio();
+ const bar=skyBar('#'+(r?base:back),r?area:film===null?'К тексту':'К фильму','#journal/'+id+'/'+here,i+1);
+ main.innerHTML='<section class="grove '+(winter?'hearth ':'')+(r?'near':'far')+'"><div class="vista'+(r?' land':'')+'"><img class="view"><div class="'+(r?'spots':'paths')+'"></div></div>'+bar+
+   (r?'<article class="poem roam detail"></article>':'<div class="poem"><h2>Куда пойдём?</h2></div>')+'</section>';
+ const land=$('.vista'),im=$('.view'),spots=$('.spots, .paths'),panel=$('.poem'),voice=new Audio();
+ im.alt=r?r[0]:winter?'Тэ вяжет в избушке':'Тэ на берегу Баренцева моря';
  let end;
  function picture(x){end?.();im.src=photo(x);end=currentOn(im,x)}
  stop=()=>{end?.();voice.pause()};
  picture(r?r[3]:wide);
+ $('.grove').style.setProperty('--forest','url("'+im.src+'")');
  function marker(target,name,x,y,fn,cls=''){
- const a=document.createElement('button');a.type='button';a.className='roamPin '+cls;a.style.left=x+'%';a.style.top=y+'%';a.textContent=name;a.onclick=fn;target.append(a);return a
+ const a=document.createElement('button');a.type='button';a.className=(r?'roamPin ':'')+cls;a.style.left=x+'%';a.style.top=y+'%';a.textContent=name;a.onclick=fn;target.append(a);return a
  }
  if(!r){
- panel.innerHTML='<div><small>Глава '+(i+1)+' · Открытия '+count+' из '+list.length+'</small><h1>'+(winter?'В гостях у Тэ':'На берегу моря')+'</h1></div><p>Коснись места на рисунке.<br>Начни там, где интересно.</p><a href="#book">Все главы '+ic('next')+'</a>';
  list.forEach(([name,x,y],n)=>marker(spots,(book[n]?.result?'✓ ':'')+name,x,y,()=>location.hash=base+'/place/'+n,book[n]?.result?'found':''));
  spots.onclick=ev=>{if(ev.target!==spots)return;const [x,y]=xy(ev);let best=24,to;list.forEach(([,a,b],n)=>{let dist=Math.hypot((a-x)*1.6,b-y);if(dist<best){best=dist;to=n}});if(to!=null)location.hash=base+'/place/'+to};
  return
  }
  const d=book[k]??={},clip=r[6];
- panel.innerHTML='<small>Глава '+(i+1)+' · '+r[0]+'</small><h1>'+r[4]+'</h1><p id="guide">'+r[5]+'</p><div id="actions"></div><p role="status" id="answer"></p><div class="extract"><button id="hear">'+ic('listen')+'Послушать</button><a href="#read/'+i+'/'+clip+'/look">В тексте '+ic('next')+'</a></div><label for="thought">'+r[7]+'</label><textarea rows="2" maxlength="400" id="thought" placeholder="Моя запись в дневнике…">'+safe(d.note)+'</textarea><small id="savedNote"></small>';
+ panel.innerHTML='<h2>'+r[4]+'</h2><p id="guide">'+r[5]+'</p><div id="actions"></div><p role="status" id="answer"></p><div class="extract"><button id="hear">'+ic('listen')+'Из сказки</button><a href="#read/'+i+'/'+clip+'/look">В тексте '+ic('next')+'</a></div><label for="thought">'+r[7]+'</label><textarea rows="2" maxlength="400" id="thought" placeholder="Моя запись в дневнике…">'+safe(d.note)+'</textarea><small id="savedNote"></small>';
  const actions=$('#actions'),ans=$('#answer'),hear=$('#hear');
  function keep(){e.visited=true;fieldbook.keep(id)}
  function result(s){ans.textContent=d.result=s;keep();let log=data('path'+i,{});log.seen=list.flatMap((_,n)=>book[n]?.result?[n]:[]);log.k=k;if(winter){log.rays=book[4]?.rays||0;log.tastes=book[3]?.got||[]}save('path'+i,JSON.stringify(log))}
  ans.textContent=d.result||'';
+ panel.insertAdjacentHTML('beforeend','<a class="newWalk" href="#try/'+i+(winter?'':'/'+k)+'">'+(winter?'Создать варежку':'Написать строку')+'</a>');
  $('#thought').oninput=ev=>{d.note=ev.target.value;keep()};
  function listen(n){
  voice.pause();let f='narration/c'+i+'_'+n+'.mp3';voice.src=typeof resources==='undefined'?f:resources[f];

@@ -15,17 +15,20 @@ function desk(){
 function about(){modal('<h2>Тэранатэ</h2><p>Татьяна Березюк. Сказка. Мурманск, «Добрый Великан», 2022. Художник печатного издания — К. Воронова.</p><p>Новые цифровые иллюстрации для прототипа созданы с помощью генеративной модели. В первых трёх главах доступны иллюстрированные сцены с синтезированной озвучкой. Для остальных глав используется системное чтение вслух. Вопросы и подсказки добавлены к первым трём главам отдельно от авторского текста.</p>')}
 function contents(){halt();modal('<h2>Оглавление</h2><div class="other"><button onclick="listUnits()">Живые главы</button><button onclick="about()">Об издании</button></div>'+chapters.map((_,i)=>row(i)).join(''))}
 function toolbar(title,extra=''){return '<div class="bar"><a href="#book" aria-label="К книге">'+ic('back')+'Тэранатэ</a>'+extra+'<button onclick="contents()" aria-label="Оглавление">'+ic('book')+title+'</button></div>'}
+function skyBar(back,label,log,next){
+ return '<div class="sky"><a href="'+back+'">'+ic('back')+label+'</a><a id="openLog" href="'+log+'">'+ic('book')+'Дневник</a><a href="#read/'+next+'">Дальше '+ic('next')+'</a></div>'
+}
 function explore(j){
  const [,from,shot,ms]=location.hash.split('/');
  const isMap=mode==='map'||from==='map';const backUrl=isMap?'#valley':from==='nature'?'#nature':from==='book'?'#book':from==='film'?'#watch/'+(+shot||0)+'/'+(+ms||0):'#read/0/'+j;
- const backText=isMap?'Назад':from==='nature'?'К природе':from==='book'?'К книге':from==='film'?'К сказке':'К тексту';
+ const backText=isMap?'Назад':from==='nature'?'К природе':from==='book'?'К книге':from==='film'?'К фильму':'К тексту';
  const routes=[
  {title:'К избушке',pic:5,x:26,y:65,clip:4,line:1,question:'Как найти дом Тэ?',detail:'Избушка прячется у скалы. Коснись детали, по которой ты узнаешь дом издалека.'},
  {title:'К ручью',pic:2,x:55,y:77,clip:2,line:4,question:'Куда побежит Тэ?',detail:'Представь, что Тэ стала водой. Проведи пальцем или мышкой путь между камнями.'},
  {title:'К озеру',pic:11,x:78,y:43,clip:11,line:1,question:'Что ты покажешь Антэ?',detail:'Вы с Антэ впервые видите долину. Отметь на рисунке место, где тебе хочется остановиться.'}
  ];
  const src=i=>photo('frame'+i);
- main.innerHTML='<section class="grove"><div class="vista"><img class="view" alt="Долина с ручьём, избушкой и озером"><div class="paths"></div><canvas class="paint"></canvas></div><div class="sky"><a href="#book">'+ic('back')+'К книге</a><a id="openLog">'+ic('book')+'Дневник</a><a href="#read/1">Дальше '+ic('next')+'</a></div><div class="poem"></div></section>';
+ main.innerHTML='<section class="grove"><div class="vista"><img class="view" alt="Долина с ручьём, избушкой и озером"><div class="paths"></div><canvas class="paint"></canvas></div>'+skyBar(backUrl,backText,'#journal/0/book',1)+'<div class="poem"></div></section>';
  const stage=$('.grove'),vista=$('.vista'),view=$('.view'),paths=$('.paths'),poem=$('.poem'),paint=$('.paint'),g=paint.getContext('2d'),audio=new Audio();
  let active=null,other=false,drag=false,fade,gen=0;
  paint.width=1600;paint.height=900;
@@ -37,7 +40,7 @@ function explore(j){
  function journalLink(i){$('#openLog').href='#journal/'+i+'/'+location.hash.slice(1)}
  function home(){ journalLink(0);
  gen++;audio.pause();active=null;clearInterval(fade);stage.classList.remove('brook','near');change(4);view.alt='Избушка у валуна, ручей и озеро между сопками';
- paths.innerHTML=routes.map((r,i)=>'<button style="left:'+r.x+'%;top:'+r.y+'%" data-at="'+i+'">'+r.title+(i===2?'<small>Следы Антэ</small>':'')+'</button>').join('');
+ paths.innerHTML=routes.map((r,i)=>'<button style="left:'+r.x+'%;top:'+r.y+'%" data-at="'+i+'">'+(fieldbook.entry(i).visited?'✓ ':'')+r.title+(i===2?'<small>Следы Антэ</small>':'')+'</button>').join('');
  poem.innerHTML='<h2>Куда пойдём?</h2>';$('.sky a').href=backUrl;$('.sky a').innerHTML=ic('back')+backText;
  if(isMap){const a=$('.sky a:last-child');a.href='#map';a.innerHTML=ic('book')+'Читать';a.onclick=e=>{e.preventDefault();mapBooks(3)};$('.poem h2').textContent='Карта сказки'}
  if(from==='book'||from==='film'||from==='nature'){$('.sky a:last-child').href='#read/0';$('.sky a:last-child').innerHTML=ic('book')+'Читать'}
@@ -111,13 +114,14 @@ function explore(j){
  home();const loc=location.hash.match(/place\/([012])$/);if(loc)visit(+loc[1]);else if(from==='book'&&routes[shot])visit(+shot);stop=()=>{unroll?.();audio.pause();audio.onended=null;clearInterval(fade)}
 }
 function updateArt(j){if(units[current]&&$('.live-image a')){$('.live-image a').href='#look/'+current+'/'+j;
- if($('.toArt'))$('.toArt').href='#look/'+current+'/'+j;const btn=$('.jumpfilm');if(btn)btn.href='#story/'+current+'/'+j;
+ all('.trailRead,.endExplore').forEach(a=>a.href='#look/'+current+'/'+j);const btn=$('.jumpfilm');if(btn)btn.href='#story/'+current+'/'+j;
  const pic=$('.picture'),id=gallery[current][j];
  if(pic&&id!==undefined&&pic.dataset.scene!==String(j)){
  pic.dataset.scene=j;pic.finish?.();pic.src=photo(id);pic.finish=currentOn(pic,id);pic.alt=labels[current][j];pic.parentElement.style.setProperty('--back','url("'+pic.src+'")')
- }return}let im=$('.picture');if(!im||current!==0)return;if($('.trailRead'))$('.trailRead').href='#explore/'+j;if($('.jumpfilm'))$('.jumpfilm').href='#watch/'+[0,2,2,4,6,8,8,9,10,11,11][j];let k=pageArt(j);if(im.dataset.pic!=k){im.parentNode.style.setProperty('--back','url('+photo(k)+')');im.finish?.();im.src=photo(k);im.finish=currentOn(im,k);im.dataset.pic=k;im.alt=reel[Number(k.slice(5))].title}$('.live-image a').href='#explore/'+j}
+ }return}let im=$('.picture');if(!im||current!==0)return;all('.trailRead,.endExplore').forEach(a=>a.href='#explore/'+j);if($('.jumpfilm'))$('.jumpfilm').href='#watch/'+[0,2,2,4,6,8,8,9,10,11,11][j];let k=pageArt(j);if(im.dataset.pic!=k){im.parentNode.style.setProperty('--back','url('+photo(k)+')');im.finish?.();im.src=photo(k);im.finish=currentOn(im,k);im.dataset.pic=k;im.alt=reel[Number(k.slice(5))].title}$('.live-image a').href='#explore/'+j}
 function enhance(){
  const im=$('.picture'),wrap=document.createElement('div');wrap.className='live-image';if(current>2){im.alt=chapters[current][0];wrap.classList.add('engraving')}im.replaceWith(wrap);wrap.append(im);wrap.style.setProperty('--back','url('+im.src+')');
- if(current===0){$('.bar').insertAdjacentHTML('beforeend','<a class="trailRead" aria-label="Исследовать долину" href="#explore/0">'+ic('compass')+'<span>Долина</span></a><a class="jumpfilm" href="#watch/0">'+ic('play')+'Смотреть</a>');wrap.insertAdjacentHTML('beforeend','<a class="openbook" href="#explore/0">'+ic('compass')+'Исследовать</a>');updateArt(pos);}
- $('.bar a').href='#book';$('.bar a').innerHTML=ic('back')+'<span>Тэранатэ</span>';$('.bar a').ariaLabel='К книге';let bar=$('.page .bar'),more=document.createElement('details');more.innerHTML='<summary aria-label="Настроить чтение">Аа</summary><div></div>';more.lastChild.append(...bar.querySelectorAll('button[onclick^="font"]'));bar.append(more);if(current===0){$('#talk').remove();$('.jumpfilm').innerHTML=ic('play')+'Смотреть'}
+ if(current<3){$('.bar').insertAdjacentHTML('beforeend','<a class="trailRead" aria-label="Исследовать" href="#explore/0">'+ic('compass')+'<span>Исследовать</span></a><a class="jumpfilm" href="#watch/0">'+ic('play')+'Смотреть</a>');wrap.insertAdjacentHTML('beforeend','<a class="openbook" href="#explore/0">'+ic('compass')+'Исследовать</a>');
+ $('.copy .actions').insertAdjacentHTML('afterbegin','<a class="pill endExplore">Исследовать</a>');updateArt(pos);}
+ $('.bar a').href='#book';$('.bar a').innerHTML=ic('back')+'<span>Тэранатэ</span>';$('.bar a').ariaLabel='К книге';let bar=$('.page .bar'),more=document.createElement('details');more.innerHTML='<summary aria-label="Настроить чтение">Аа</summary><div></div>';more.lastChild.append(...bar.querySelectorAll('button[onclick^="font"]'));bar.append(more);if(current<3){$('#talk').remove();$('.jumpfilm').innerHTML=ic('play')+'Смотреть'}
 }
