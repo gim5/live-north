@@ -41,7 +41,7 @@ if(c){trip.onclick=()=>{const h=bookmark()||'story/'+c+'/'+frame+'/0';history.re
  }
  function toggle(){a.paused?play():a.pause()}
  function load(i,autoplay){
- if(i<0||i>last)return;if(!c&&i===8)fieldbook.find(4);frame=i;ended=false;
+ if(i<0||i>last)return;if(!c&&i===8)fieldbook.find(4);frame=i;ended=false;root.classList.remove('finished');
  for(let j=i;j<=Math.min(last,i+1);j++)if(!frames[j]){let im=frames[j]=new Image;im.src=photo(c?gallery[c][j]:'frame'+j)}
  if(c===2){
  const extra=({1:'te5',5:'te8',7:'te14',9:'cabin'})[i];
@@ -74,7 +74,14 @@ if(c){trip.onclick=()=>{const h=bookmark()||'story/'+c+'/'+frame+'/0';history.re
  }
  a.onerror=()=>{if(alive)gate.innerHTML='<h2>Не удалось включить звук</h2><a class="prime" href="'+readerLink.href+'">Читать</a>'};
  a.onplay=()=>{run.textContent='Пауза';show()};a.onpause=()=>{if(a.currentTime&&!a.ended)bookmark();show();run.textContent='Продолжить';noise(0)};
- a.onended=()=>{if(frame<last)load(frame+1,true);else{ended=true;save('film','');show();gate.innerHTML=c?'<h2>'+units[c].title+'</h2><a class="prime" href="#look/'+c+'/'+frame+'/film/0">Исследовать'+''+'</a><a href="#read/'+(c+1)+'">К следующей главе →</a>':'<h2>Теперь это её дом.</h2><a class="prime" href="#explore/film/11/0">Исследовать</a><a href="#read/1">К следующей главе →</a>';run.textContent='Сначала'}};
+ a.onended=()=>{
+ if(frame<last){load(frame+1,true);return}
+ ended=true;save('film','');show();opts.open=false;
+ const explore=c?'#look/'+c+'/'+frame+'/film/end':'#explore/film/11/end';
+ root.classList.add('finished');
+ gate.innerHTML='<div class="outro"><h2>'+safe(title)+'</h2><a class="prime" href="'+explore+'">'+ic('compass')+'Исследовать '+['долину','берег','избушку'][c]+'</a>'+nextChapter(c+1,true)+'<button class="replay">Смотреть ещё раз</button></div>';
+ run.textContent='Сначала'
+ };
  gate.onclick=e=>{if(e.target.closest('button'))play()};run.onclick=toggle;
  function seek(i){if(i>=0&&i<=last)load(i,!a.paused)}
  rail.forEach((b,k)=>b.onclick=()=>seek(k));$('#older').onclick=()=>seek(frame-1);$('#later').onclick=()=>seek(frame+1);

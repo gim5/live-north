@@ -15,7 +15,7 @@ const walks=[
 function natureWalk(id){
  const w=walks[id],from=location.hash.split('/').slice(2).join('/');
  const originPath=from.replace(/\/step\/[012]$/,'');
- const origin=/^(winter|nature|library|explore(\/(map|nature|book|film|\d+)){0,4})$/.test(originPath)?originPath:'explore/book';
+ const origin=/^(winter|nature|library|explore(\/(map|nature|book|film|end|\d+)){0,4})$/.test(originPath)?originPath:'explore/book';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let tried=new Set(),step=0,timer,locked=false,visited=new Set();
  document.title=w.title+' | Живой Север';
@@ -124,7 +124,7 @@ const fieldbook=(()=>{
  function open(i){
  if(!leaves[i])i=last;
  if(ambient){audio.suspend();ambient=false}const from=location.hash.slice(1).split('/').slice(2).join('/')||'book';
- const back=/^(story|watch|atelier|look|try|wild|explore|book|home|library|valley|language|nature|map)(\/(map|nature|winter|book|film|step|library|explore|place|\d+)){0,10}$/.test(from)?from:'book';
+ const back=/^(story|watch|atelier|look|try|wild|explore|book|home|library|valley|language|nature|map)(\/(map|nature|winter|book|film|end|step|library|explore|place|\d+)){0,10}$/.test(from)?from:'book';
  document.title='Дневник исследователя';
  main.innerHTML='<section class="logbook">'+journalHeader(back)+'<div class="folio"></div></section>';
  const folio=$('.folio'),player=new Audio();

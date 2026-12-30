@@ -8,7 +8,7 @@ function profiles(){
  $('#leave').onclick=()=>change('')
 }
 function resumeLink(){let h=get('film');return h&&/^(watch|story\/[12])\/\d+\/\d+$/.test(h)?'<a class="jade" href="#'+h+'">Продолжить просмотр главы '+(h.startsWith('watch')?1:1+Number(h.split('/')[1]))+'</a>':''}
-function returnLook(i){let h=get('return'+i);return /^look\/[12]\/\d+(\/film\/\d+)?(\/place\/\d+)?$/.test(h)?h:'look/'+i+'/0'}
+function returnLook(i){let h=get('return'+i);return /^look\/[12]\/\d+(\/film\/(?:end|\d+))?(\/place\/\d+)?$/.test(h)?h:'look/'+i+'/0'}
 function sayText(s){if(!window.speechSynthesis)return modal('<h2>Голос недоступен</h2><p>'+safe(s)+'</p>');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='ru-RU';chooseReader(u);u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))modal('<h2>Не удалось включить голос</h2><p>'+safe(s)+'</p>')};speechSynthesis.speak(u)}
 function soundOff(){if(ambient){audio.suspend();ambient=false}}
 

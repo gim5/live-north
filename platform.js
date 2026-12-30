@@ -80,7 +80,7 @@ function transfer(){
  if(k.startsWith('answer.'))continue;
  if(k==='size'){if(!/^(1[7-9]|2\d|3[0-4])$/.test(v))fail();continue}
  if(k==='mark'||k.startsWith('page.')){const [i,j]=v.split('/');if(!/^\d+\/\d+$/.test(v)||!(k==='mark'?chapters:libraryBooks.get(k.slice(5)).chapters)[i]?.[1]?.[j])fail();continue}
- if(k==='film'||k.startsWith('return')){if(v&&!/^(watch|story\/[12]|look\/[12])\/\d+(\/film)?(\/\d+)?(\/place\/\d+)?$/.test(v))fail();continue}
+ if(k==='film'||k.startsWith('return')){if(v&&!/^(watch|story\/[12]|look\/[12])\/\d+(\/film)?(\/(?:end|\d+))?(\/place\/\d+)?$/.test(v))fail();continue}
  const o=JSON.parse(v);if(!o||typeof o!=='object')fail();validate(o);
  if(k.startsWith('journal.')&&(Array.isArray(o)||o.discoveries&&typeof o.discoveries!=='object'))fail();
  if(k==='works'&&(!Array.isArray(o)||o.some(w=>![1,2].includes(w.i)||!w.e||!/^[\d./ -]+$/.test(w.date))))fail();
