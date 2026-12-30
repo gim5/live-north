@@ -77,11 +77,14 @@ function album(){
  studyLinks();transfer();
 }
 function lexicon(){
- const list=[['чāдь','вода','frame2','Какой ты представляешь воду из ручья?'],['мэрр','море','te0','Какое море увидела Тэ, когда очнулась?'],['яввр','озеро','frame4','Куда Антэ привёз Тэ?'],['вузий','ручей','te2','С чем Тэ сравнивает ручьи в тундре?']];
- main.innerHTML='<section class="north">'+toolbar('Главы','<a href="#language">К языку</a>')+'<div class="single"><h1>Словарик воды</h1><p>На Кольском полуострове звучат разные саамские языки. Здесь собраны слова кильдинского саамского языка. Выбери рисунок, чтобы услышать русскую подсказку.</p><div class="gridPages">'+list.map(([s,t,p,q])=>'<button class="entry"><img src="'+photo(p)+'" alt="'+t+'"><b>'+s+'</b><span>'+t+'</span><small>'+q+'</small></button>').join('')+'</div><p>В начале сказки у одного полуострова несколько имён. Найди название Каднярк. Как называет полуостров рассказчик сегодня?</p><div class="controls"><a class="jade" href="#read/0/0">Открыть начало</a><a class="soft" href="#language">Послушать саамскую речь</a><a class="soft" target="_blank" rel="noopener" href="https://sciphilology.ru/d/philology_no_6_6_november.pdf#page=72">Источник слов</a></div></div></section>';
- all('.entry').forEach((b,n)=>b.onclick=()=>sayText(list[n][1]+'. '+list[n][3]))
+ document.title='Саамский язык | Живой Север';
+ const list=[['чāдь','вода'],['мэрр','море'],['яввр','озеро'],['вузий','ручей']];
+ stage('home','<section class="regional"><h1>Саамский язык</h1><p>Слова о воде на кильдинском саамском языке</p><div class="wordTiles">'+list.map(([s,t])=>'<button aria-expanded="false">'+s+'<small hidden>'+t+'</small></button>').join('')+'</div><p>Какое слово означает «озеро»? Нажми на карточку, чтобы проверить себя.</p></section>');
+ all('.wordTiles button').forEach(b=>b.onclick=()=>{
+  const answer=b.querySelector('small');
+  answer.hidden=!answer.hidden;b.setAttribute('aria-expanded',!answer.hidden)
+ })
 }
-
 function journalCinema(){
  const saved=get('film');
  const resume=/^(?:watch|story\/[12])\/\d+\/\d+$/.test(saved||'');

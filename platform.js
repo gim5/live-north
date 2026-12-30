@@ -23,7 +23,7 @@ function bookRoute(){
  }
  soundOff();document.title=title+' | '+b.title;
  const chapter=(n)=>route(id,n),key='answer.'+id+'.'+i;
- const next=id==='teranate'&&i===0&&!valleyProgress().every(Boolean)?'<a href="#explore/'+p+'">Исследовать долину →</a>':b.chapters[i+1]?'<a href="'+chapter(i+1)+'">Дальше →</a>':'';
+ const next=id==='teranate'&&!chapterExplored(i)?'<a href="#'+(i?'look/'+i+'/':'explore/')+p+'">Исследовать '+['долину','берег','избушку'][i]+' →</a>':b.chapters[i+1]?'<a href="'+chapter(i+1)+'">Дальше →</a>':'';
  if(view==='finish'&&task){
  main.innerHTML='<section class="studyPage"><article><a href="'+route(id,i,'read',p)+'">← К тексту</a><h1>'+safe(title)+'</h1><h2>'+safe(task.question)+'</h2><details><summary>Найти подсказку в сказке</summary>'+task.refs.map(k=>'<blockquote>§ '+(k+1)+'. '+safe(ps[k])+'</blockquote>').join('')+'</details><label>Мой ответ<textarea maxlength="1400" rows="5"></textarea></label><p role="status"></p><details><summary>Проверить себя</summary><p>'+safe(task.check)+'</p></details><footer><a href="#atelier">Мой дневник</a>'+next+'</footer></article></section>';
  const t=$('.studyPage textarea');t.value=get(key)||'';t.oninput=()=>$('.studyPage [role=status]').textContent=save(key,t.value)?'Сохранено в дневнике':'Не удалось сохранить. Скопируй ответ.';return

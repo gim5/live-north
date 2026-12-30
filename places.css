@@ -143,3 +143,18 @@
 
 .grove.near.coast:has(.coastLine:not([hidden])){padding-top:clamp(12px,3dvh,32px)}
 .coast #savedNote:empty{display:none}
+.tripNote .loghead{display:none}
+.tripNote .rightleaf .toPanorama{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;background:#16544d;color:#fff4d7;border-radius:32px;font:600 clamp(15px,1.8cqw,20px) onest,sans-serif;text-decoration:none}
+.tripNote .toPanorama:hover,.tripNote .toPanorama:focus-visible{background:#0b3736}
+.tripNote .toPanorama svg{width:20px;height:20px}
+.regional{position:absolute;top:clamp(85px,15vh,145px);left:50%;transform:translateX(-50%);width:min(94vw,660px);max-height:calc(100dvh - clamp(85px,15vh,145px) - 12px);overflow:auto;padding:clamp(14px,3vw,30px);border:1px solid #ffffff47;background:#0e333bf2;color:#fff6df;text-align:center;border-radius:26px;font:17px/1.4 onest,sans-serif}
+.regional h1{font:400 clamp(26px,4vw,36px) literata;margin:0}
+.regional p{margin:10px 0}
+.peninsula{position:relative;background:#244f62;border-radius:18px;overflow:hidden}
+.peninsula svg{display:block;width:100%}
+.regional button{color:#14393b;background:#ffedc5;border-radius:22px;padding:8px;border:0;font:600 clamp(11px,2.4vw,16px) onest,sans-serif}
+.peninsula button{position:absolute;transform:translate(-50%,-50%)}
+.regional button:is([aria-pressed=true],[aria-expanded=true]){background:#9ee1d6}
+.wordTiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.wordTiles button{min-height:104px;font:26px literata}
+.wordTiles small:not([hidden]){display:block;font:18px onest}
