@@ -63,18 +63,12 @@ function shelf(){
 }
 function row(i,s=''){return '<a class="row" href="#read/'+i+'">'+(s?'<img src="'+photo(art[i])+'" alt="">':'')+'<span><small>'+(s||'Глава '+(i+1)+(i<3?' / Читать, смотреть, исследовать':' / Читать'))+'</small>'+chapters[i][0]+'</span>'+ic('next')+'</a>'}
 function regionMap(){
- const sites=[
- ['Мурманск','Город стоит на берегу Кольского залива. Проследи, где залив выходит в Баренцево море.',32,27],
- ['Хибины','Горы в глубине полуострова. В какую сторону нужно идти от Мурманска к Хибинам?',39,51],
- ['Мыс Святой Нос','Здесь встречаются Баренцево и Белое моря. Найди на схеме оба названия.',83,43],
- ['Кандалакша','Город у вершины Кандалакшского залива Белого моря. Какой другой город на схеме тоже стоит у залива?',24,72]
- ];
- stage('home','<section class="regional"><h1>Карта Севера</h1><p>Кольский полуостров · карта-схема</p><div class="peninsula"><svg viewBox="0 0 400 240" aria-hidden="true"><path fill="#577968" d="M0 0L45 18 73 12 86 31 116 38 132 72 129 42 150 45 189 52 246 69 319 91 339 97 329 107 353 135 334 151 308 163 283 186 217 201 161 194 117 181 94 173 149 207 162 240H0Z"/><path fill="#244f62" d="M136 104l10 32 -17 14 9 -20Z M199 96l9 6 -4 21Z"/><g fill="#fff" font-size="13"><text x="202" y="32">Баренцево море</text><text x="242" y="222">Белое море</text></g></svg>'+sites.map(([name,,x,y],i)=>'<button style="left:'+x+'%;top:'+y+'%" aria-pressed="false">'+name+'</button>').join('')+'</div><p role="status">Выбери место на карте.</p></section>');
- const pins=all('.peninsula button');
- pins.forEach((b,i)=>b.onclick=()=>{
-  pins.forEach(pin=>pin.setAttribute('aria-pressed',pin===b));
-  $('.regional [role=status]').textContent=sites[i][1]
- })
+ document.title='Карта Севера | Живой Север';
+ const zones=[{name:'Тэранатэ',route:'book',x:55,y:22}];
+ const labels=zones.map(({name,route,x,y})=>
+  '<a class="storyPin" href="#'+route+'" style="left:'+x+'%;top:'+y+'%">'+ic('book')+name+ic('next')+'</a>'
+ ).join('');
+ main.innerHTML='<section class="kolaMap"><div class="kolaArt"><img src="'+photo('kola')+'" alt="Заснеженный Кольский полуостров между Баренцевым и Белым морями">'+labels+'</div><a class="mapReturn" href="#valley">'+ic('back')+'Назад</a><h1>Кольский полуостров</h1></section>'
 }
 function halt(){if($('.soundText'))$('.soundText').textContent='Слушать';voice++;window.speechSynthesis?.cancel();if($('#talk'))$('#talk').innerHTML=ic('listen');all('.active').forEach(e=>e.classList.remove('active'))}
 function talk(){if(!window.speechSynthesis)return modal('<h2>Озвучка недоступна</h2>');if(speechSynthesis.speaking){halt();return}let v=++voice;function say(){if(v!==voice)return;save('mark',current+'/'+pos);updateArt(pos);let p=$('#p'+pos);if(!p){pos=0;halt();return}all('.active').forEach(e=>e.classList.remove('active'));p.classList.add('active');p.scrollIntoView({block:'center'});let u=new SpeechSynthesisUtterance(p.innerText);u.lang='ru-RU';chooseReader(u);u.onend=()=>{if(v===voice){if(pos+1>=chapters[current][1].length){halt();return}pos++;say()}};u.onerror=()=>{if(v===voice){halt();modal('<h2>Нет доступного голоса</h2>Для озвучки нужен русский голос в браузере.')}};speechSynthesis.speak(u);$('#talk').innerHTML=ic('pause');if($('.soundText'))$('.soundText').textContent='Стоп'}say()}
@@ -108,7 +102,7 @@ if(source==='craft'&&units[+i]&&/^[0-3]$/.test(where)){
  }return}
 if(n==='wild'&&/^[012]$/.test(i))return natureWalk(+i);if(n==='journal')return fieldbook.open(+i);if(n==='story'&&gallery[i])return watch(Math.max(0,Math.min(+j||0,gallery[i].length-1)),+i);if(n==='watch'){watch(Math.min(11,Math.max(0,parseInt(i)||0)));return}if(n==='order')return explore(0);if(n==='look'&&units[+i])return look(+i,+j||0);if(n==='try'&&units[+i])return exercise(+i);if(n==='book')return desk();if(n==='explore')return explore(+i||0);if(n==='quiz')return explore(0);
 if(n==='nature')return northern();if(n==='map')return regionMap();if(n==='language')return lexicon();
-if(n==='valley'){stage(n,valley());const menu=$('header nav');menu.classList.add('shortnav');menu.replaceChildren(menu.lastElementChild);if(get('mark')||get('film'))menu.insertAdjacentHTML('afterbegin','<a href="#book">Тэранатэ</a>')}else if(n==='library'){stage(n,'<img class="shelf" src="ui/shelf.svg" alt="Библиотека"><label class="find">'+ic('search')+'<input id="searchBox" type="search" aria-label="Поиск" placeholder="Книга, герой или глава"><button id="resetFind" type="button" aria-label="Очистить поиск">'+ic('close')+'</button></label><div class="books"></div>');$('#searchBox').value=query;$('#resetFind').onclick=e=>{e.preventDefault();query=$('#searchBox').value='';shelf();$('#searchBox').focus()};$('#searchBox').onkeydown=e=>{if(e.key==='Enter')$('.books a')?.click()};$('#searchBox').oninput=e=>{query=e.target.value;shelf()};shelf()}
+if(n==='valley'){stage(n,valley());const menu=$('header nav');menu.classList.add('shortnav');menu.replaceChildren(menu.lastElementChild);}else if(n==='library'){stage(n,'<img class="shelf" src="ui/shelf.svg" alt="Библиотека"><label class="find">'+ic('search')+'<input id="searchBox" type="search" aria-label="Поиск" placeholder="Книга, герой или глава"><button id="resetFind" type="button" aria-label="Очистить поиск">'+ic('close')+'</button></label><div class="books"></div>');$('#searchBox').value=query;$('#resetFind').onclick=e=>{e.preventDefault();query=$('#searchBox').value='';shelf();$('#searchBox').focus()};$('#searchBox').onkeydown=e=>{if(e.key==='Enter')$('.books a')?.click()};$('#searchBox').oninput=e=>{query=e.target.value;shelf()};shelf()}
 else stage('home','<img class="brand" alt="Живой Север" src="ui/title.svg"><a class="begin" href="#valley">Начать путешествие '+ic('next')+'</a>')}
 function display(){render();let h=main.querySelector('h1:not(.nature h1)');if(h&&!['read','wild'].includes(mode)){h.tabIndex=-1;h.focus({preventScroll:true})}}
 window.onhashchange=display;window.onpagehide=halt;history.scrollRestoration='manual';if(!location.hash)history.replaceState(null,'','#home');render()
