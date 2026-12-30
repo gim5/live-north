@@ -16,12 +16,18 @@ function natureWalk(id){
  const w=walks[id],from=location.hash.split('/').slice(2).join('/');
  const originPath=from.replace(/\/step\/[012]$/,'');
  const origin=/^(winter|nature|library|explore(\/(map|nature|book|film|end|\d+)){0,4})$/.test(originPath)?originPath:'explore/book';
+ const valley=origin.startsWith('explore/')&&!origin.startsWith('explore/map');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let tried=new Set(),step=0,timer,locked=false,visited=new Set();
  document.title=w.title+' | Живой Север';
  main.innerHTML='<section class="nature"><div class="over"><a href="#'+origin+'/place/'+id+'">'+ic('back')+w.link+'</a><a href="#journal/'+(5+id)+'/'+origin+'">'+ic('book')+'Дневник</a></div><div class="field"><img alt=""><canvas width="960" height="540" hidden></canvas><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 960 540" aria-hidden="true"></svg></div><section class="narr"><div aria-live="polite" aria-atomic="true"><h1></h1><p></p></div><div class="nactions"><button class="advance"></button><button class="rightway" hidden>Справа</button><a class="record" hidden>Открыть запись</a></div><small role="status"></small></section></section>';
  const root=$('.nature'),im=$('.field img'),canvas=$('.field canvas'),ctx=canvas.getContext('2d'),svg=$('.field svg'),go=$('.advance'),right=$('.rightway'),record=$('.record');
  const prev=$('.over a');
+ if(valley){
+ prev.href='#'+origin;prev.innerHTML=ic('back')+'В долину';
+ $('.over a:last-child').hidden=true;
+ root.classList.add('valleyWalk')
+ }
  if(originPath==='winter'){prev.href='#'+returnLook(2);prev.textContent='К Тэ'}else if(['nature','library'].includes(origin)){prev.href='#'+origin;prev.innerHTML=ic('back')+(origin==='nature'?'К природе':'К поиску')}
  record.href='#journal/'+(id+5)+'/'+origin;
  let unroll; function show(k){
@@ -36,6 +42,15 @@ function natureWalk(id){
  $('.narr h1').textContent=title;$('.narr p').textContent=copy;go.textContent=button;
  right.hidden=!(id===1&&k===1);record.hidden=k!==2;canvas.hidden=!(id===2&&k===1);svg.replaceChildren();
  if(!canvas.hidden)snow();
+ if(valley){
+ record.textContent='В дневник';
+ if(k===2){go.hidden=true;record.classList.add('finalRecord')}
+ else record.classList.remove('finalRecord')
+ }
+ if(id===1&&k===0){
+ $('.narr p').textContent='Высоко на сопке тает снег. Посмотри, как капля спускается по склону. Где она встретится с другими каплями?';
+ go.textContent='Проследить за каплей'
+ }
  if(id===0&&k>0){
   const compare=document.createElement('button');compare.className='compareHill';compare.textContent='У подножия';go.after(compare);
   let low=false;compare.onclick=()=>{
@@ -43,7 +58,7 @@ function natureWalk(id){
    $('.narr h1').textContent=low?'У подножия':title;
    $('.narr p').textContent=low?'Посмотри, сколько неба видно между деревьями. Что изменилось выше по склону?':copy;
    compare.textContent=low?'Вернуться выше':'У подножия';
-   go.hidden=low;record.hidden=low||k!==2
+   go.hidden=low||(valley&&k===2);record.hidden=low||k!==2
   }
  }
  if(id===1&&k===1){
@@ -72,6 +87,21 @@ function natureWalk(id){
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);uncover(e)};canvas.onpointermove=uncover;
  function next(side){
  if(locked)return;
+ if(id===1&&step===0&&!svg.childElementCount){
+ locked=true;go.disabled=true;
+ svg.innerHTML='<path d="M715 66 Q680 88 655 98 T599 135 Q568 149 544 144 T497 156 L463 169" fill="none" stroke="#154961" stroke-width="10" stroke-linecap="round"/><path fill="none" stroke="#99faff" stroke-width="5"/><circle r="13" fill="#ecffff" stroke="#165875" stroke-width="5"/>';
+ const path=svg.firstChild,dot=svg.lastChild,len=path.getTotalLength(),start=performance.now();
+ svg.children[1].setAttribute('d',path.getAttribute('d'));
+ function move(now){
+ const f=reduced?1:Math.min(1,(now-start)/2800),p=path.getPointAtLength(f*len);
+ for(const l of [path,svg.children[1]])l.style.strokeDasharray=(f*len)+' '+(len+2);
+ dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);
+ if(f<1){raf=requestAnimationFrame(move);return}
+ locked=false;go.disabled=false;go.textContent='К камню в ручье';
+ $('.narr p').textContent='Капля скатилась вниз. Здесь талая вода собирается в ручей. Что случится, если на пути окажется камень?'
+ }
+ move(start);return
+ }
  if(id===1&&step===1){
  locked=true;tried.add(side);go.disabled=right.disabled=true;$('.finishDrop').hidden=true;
  const d='M 480 5 Q 495 36 478 78 '+(side?'C 735 106 700 284 519 336':'C 239 100 252 277 445 336')+' Q 477 354 485 386';
@@ -128,6 +158,13 @@ const fieldbook=(()=>{
  document.title='Дневник исследователя';
  main.innerHTML='<section class="logbook">'+journalHeader(back)+'<div class="folio"></div></section>';
  const folio=$('.folio'),player=new Audio();
+ const trip=back.match(/^(?:wild\/[012]\/)?(explore\/(?:film\/\d+\/(?:end|\d+)|book|nature|\d+))(?:\/step\/[012]|\/place\/[012])?$/);
+ if(trip){
+ $('.logbook').classList.add('tripNote');
+ const header=$('.loghead'),a=header.querySelector('a');
+ a.href='#'+trip[1];a.innerHTML=ic('back')+'Вернуться в долину';a.className='toPanorama';
+ for(const el of header.children)if(el!==a)el.hidden=true
+ }
  $('#indexNote').onclick=()=>{modal('<h2>Мои страницы</h2>'+leaves.map((l,n)=>'<button class="row" data-leaf="'+n+'"><img alt="" src="'+photo(n>=8?l[1]:'frame'+l[1])+'"><span>'+l[0]+'<small>'+(entry(n).lines.length||entry(n).note||entry(n).words?.some(x=>x?.trim())||entry(n).color!=null||entry(n).pattern!=null||entry(n).toWhom||entry(n).wish||entry(n).spot||entry(n).trace?'Есть моя запись':entry(n).visited?(n>=5?'Открытие':'Здесь я был'):'Заглянуть')+'</small></span></button>').join(''));all('[data-leaf]').forEach(b=>b.onclick=()=>{dlg.close();page(+b.dataset.leaf)})};
  function page(n){
  i=last=n;history.replaceState(null,'','#journal/'+n+'/'+back);$('.albumGo').href='#atelier/'+location.hash.slice(1);player.pause();player.onended=null;

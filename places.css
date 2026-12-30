@@ -112,3 +112,15 @@
  .movie.finished .outro :is(a,button){padding:6px 10px;font-size:14px;min-width:0}
 }
 @media(max-width:720px) and (orientation:portrait){.movie.finished .screen canvas{transform:none!important;max-height:34svh;object-fit:contain}.movie.finished .screen{justify-content:safe center}}
+
+.tripNote .loghead [hidden],.tripNote .folio footer,.tripNote .listenrow a,.valleyWalk .over [hidden],.valleyTrip #openLog[hidden]{display:none!important}
+.tripNote .loghead{justify-content:center}
+.tripNote .loghead a.toPanorama,.valleyWalk .nactions a.finalRecord,.valleyTrip .poem a.advanceChapter{background:#ffedc5;color:#103737;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;font:600 18px onest,sans-serif;border-radius:32px;pointer-events:auto;text-shadow:none}
+.valleyTrip .poem a.advanceChapter{margin-top:12px;box-shadow:0 3px 20px #0005}
+.valleyTrip .tripCount{background:#102e30df;padding:10px 14px;border-radius:30px;font:500 16px onest,sans-serif;align-self:center}
+.valleyTrip .paths button.completed:before{display:none}
+.valleyTrip .paths button.completed{background:#143d39ed;color:#d4ffdd}
+.valleyTrip .poem .primaryWalk{order:-2!important;background:#ffedc5!important;color:#103737!important}
+.valleyWalk .over{justify-content:flex-start}
+@media(max-width:550px){.valleyTrip .tripCount{font-size:13px;padding:8px}.tripNote .loghead a.toPanorama{font-size:16px}}
+@media(max-height:520px){.valleyTrip:not(.near) .poem:has(.advanceChapter) h2{display:none}.valleyTrip .poem a.advanceChapter{font-size:15px;min-height:42px;padding:6px 12px}}
