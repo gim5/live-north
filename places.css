@@ -156,34 +156,17 @@
 .wordTiles button{min-height:104px;font:26px literata}
 .wordTiles small:not([hidden]){display:block;font:18px onest}
 
-.kolaMap{position:relative;isolation:isolate;display:grid;place-items:center;height:100dvh;overflow:hidden;background:#041937;color:#fff4db}
-.kolaMap:before{content:'';position:absolute;inset:-30px;background:center/cover url(art/kola.webp);filter:blur(22px) brightness(.53);z-index:-1}
-.kolaArt{position:relative;width:min(100vw,145.45dvh)}
-.kolaArt img{display:block;width:100%;height:auto}
-.kolaMap h1{position:absolute;top:4%;margin:0;font:400 clamp(24px,3vw,58px)/1.2 literata,serif;text-shadow:0 2px 6px #00112c,0 0 24px #031537}
-.kolaMap :is(.mapReturn,.storyPin){position:absolute;display:flex;align-items:center;justify-content:center;gap:.65em;padding:.6em 1.15em;min-height:44px;color:#fff4db;font:600 clamp(17px,1.8vw,32px) onest,sans-serif;background:linear-gradient(155deg,#ffffff42,#16346d66 56%),#0619388c;border:1px solid #fff4dba3;border-radius:4em;backdrop-filter:blur(14px);box-shadow:inset 0 1px 5px #fff4,0 4px 16px #01143277;text-shadow:0 1px 4px #071635}
-.kolaMap a:is(:hover,:focus-visible){background:#173975;outline:2px solid #ffdc93;outline-offset:3px}
-.mapReturn{left:3%;top:3%}
-.storyPin{transform:translate(-50%,calc(-100% - 24px));white-space:nowrap}
-.storyPin:after{content:'';position:absolute;top:calc(100% + 17px);width:13px;height:13px;border-radius:50%;background:#fffadd;box-shadow:0 0 0 3px #f6a335,0 0 12px 6px #ffc14d,0 0 30px 12px #ffae2c99}
-@media(max-aspect-ratio:1/1){.kolaMap h1{bottom:auto;top:min(15%,calc(50% - 35vw - 72px));font-size:clamp(22px,6vw,36px)}.kolaArt{width:100vw;justify-self:center;left:0}.kolaMap{grid-template-columns:100%}}
-@media(min-aspect-ratio:1/1) and (min-width:720px){
- .storyPin{transform:translate(24px,-50%)}
- .storyPin:after{top:calc(50% - 6px);left:-31px}
-}
-
-.kolaArt{container-type:inline-size}
-.kolaArt span{position:absolute;color:#e3f7ff;font:italic 2.3cqw literata,serif;letter-spacing:.07em;text-shadow:0 2px 6px #00112c;transform:translate(-50%,-50%);white-space:nowrap}
-.barents{left:77%;top:16%}
-.whiteSea{left:53%;top:93%}
-.geoCredit{position:absolute;bottom:0;right:0;padding:4px 8px;font:12px onest,sans-serif;background:#061938db;color:#fff4db;border-radius:8px 0 0}
-.geoCredit a{color:inherit}
-@media(max-width:719px){.kolaArt span{font-size:2.9cqw}.kolaMap h1{top:12%}}
-@media(max-height:500px) and (orientation:landscape){.kolaMap h1{font-size:20px;top:3%}.geoCredit{font-size:10px}.kolaMap .storyPin{font-size:15px}}
-@media(max-width:719px){.barents{left:82%;top:23%}}
-@media(max-width:719px) and (orientation:landscape){
- .kolaMap h1{top:3%;font-size:16px}
- .kolaMap .storyPin{transform:translate(15px,-50%);font-size:13px;padding:5px 10px}
- .storyPin:after{top:calc(50% - 6px);left:-22px}
- .barents{left:80%;top:11%}
-}
+.kolaMap{position:fixed;inset:0;background:#071e39;color:#fff4db;isolation:isolate}
+.mapViewport{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;cursor:grab;user-select:none}
+.mapViewport::-webkit-scrollbar{display:none}
+.mapViewport:active{cursor:grabbing}
+.kolaArt{position:relative;width:max(100vw,177.78dvh);aspect-ratio:16/9}
+.kolaArt img{display:block;width:100%;height:100%;pointer-events:none}
+.kolaMap h1{position:absolute;top:3%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;margin:0;font:400 clamp(23px,3vw,56px)/1.2 literata,serif;text-shadow:0 2px 6px #00112c,0 0 16px #031537}
+.kolaMap .mapReturn{position:absolute;left:2%;top:3%;display:flex;align-items:center;gap:.55em;padding:.6em 1.15em;min-height:44px;color:#fff4db;font:600 clamp(16px,1.4vw,25px) onest,sans-serif;background:#06193885;border:1px solid #fff4dba3;border-radius:4em;backdrop-filter:blur(12px);box-shadow:inset 0 1px 5px #fff4,0 4px 16px #01143277}
+.storyHouse{position:absolute;left:51.6%;top:22.6%;transform:translate(-50%,-50%);width:14%;height:16%;min-height:48px;min-width:50px;border-radius:40%;cursor:pointer;color:#fff6d9}
+.storyHouse span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font:600 clamp(16px,1.35vw,25px)/1.35 literata,serif;color:#fff5d5;text-shadow:0 1px 3px #001229,0 0 6px #001229,0 0 10px #001229}
+.storyHouse:is(:hover,:focus-visible){box-shadow:0 0 22px #ffcf75aa,inset 0 0 18px #ffdc7f66}
+.kolaMap a:focus-visible{outline:3px solid #ffe2a1;outline-offset:3px}
+@media(max-width:620px){.kolaMap h1{top:calc(58px + env(safe-area-inset-top));font-size:clamp(18px,5.6vw,23px)}.kolaMap .mapReturn{top:calc(8px + env(safe-area-inset-top))}}
+html:has(.kolaMap),body:has(.kolaMap){overscroll-behavior:none;overflow:hidden}
