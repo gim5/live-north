@@ -17,6 +17,13 @@ function coastComplete(){
  const book=fieldbook.entry(8).discoveries||{};
  return episodes[1].every((_,n)=>coastDone(book,n))
 }
+function chapterExplored(i){
+ if(i===0)return valleyProgress().every(Boolean);
+ if(i===1)return coastComplete();
+ if(i!==2)return true;
+ const book=fieldbook.entry(9).discoveries;
+ return episodes[2].every((_,n)=>!!book?.[n]?.result)
+}
 function look(i,j){
  soundOff();
  const winter=i===2,id=i+7,e=fieldbook.entry(id),list=episodes[i],wide=winter?8:12,area=winter?'В избушку':'На берег',parts=location.hash.split('/');
@@ -30,16 +37,14 @@ function look(i,j){
  const bar=skyBar('#'+(r?base:back),r?area:film===null?'К тексту':'К фильму','#journal/'+id+'/'+here,i+1);
  main.innerHTML='<section class="grove '+(winter?'hearth ':'')+(r?'near':'far')+'"><div class="vista'+(r?' land':'')+'"><img class="view"><div class="'+(r?'spots':'paths')+'"></div></div>'+bar+
    (r?'<article class="poem roam detail"></article>':'<div class="poem"><h2>Куда пойдём?</h2></div>')+'</section>';
- if(!winter){
- $('.grove').classList.add('valleyTrip','coast');
  $('.sky .advanceChapter').remove();
+ if(!winter)$('.grove').classList.add('valleyTrip','coast');
  const count=list.filter((_,n)=>finished(n)).length;
- if(r||!count)$('#openLog').remove();
- 
+ if(!winter&&r||!r&&!count)$('#openLog').remove();
  if(!r){
- $('.sky').insertAdjacentHTML('beforeend','<span class="tripCount">Открыто '+count+' из 4</span>');
- if(count===list.length)$('.poem').innerHTML='<h2>Все четыре места исследованы!</h2>'+nextChapter(2,film!==null);
- }
+  $('.grove').classList.add('valleyTrip');
+  $('.sky').insertAdjacentHTML('beforeend','<span class="tripCount">Открыто '+count+' из '+list.length+'</span>');
+  if(count===list.length)$('.poem').innerHTML='<h2>Все места исследованы!</h2>'+nextChapter(i+1,film!==null);
  }
  function finished(n){
  const d=book[n];
