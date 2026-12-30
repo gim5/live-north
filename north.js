@@ -103,7 +103,7 @@ frame6:'M406 160L720 158V341L452 322L432 307L415 260ZM144 170L234 166L224 199L18
 frame11:'M302 166L490 167L517 234L414 231L380 225L368 206L306 198ZM373 263L414 249L399 276L314 293L341 306L266 344L193 337L284 325L312 307L300 290L391 271Z',
 frame7:'M1 1H719V189L405 343L57 284L0 308Z',
 frame8:'M649 167L715 168V241L597 201L696 193Z',
-frame0:'M645 65L720 65V311L605 291L669 271L696 244L565 207L455 205L668 173L521 163L646 143L538 116L654 95Z',
+
 te3:'M514 133L716 128V149L580 164L542 162ZM587 193L710 186V225L615 216Z',
 te1:'M63 101L216 91L180 103L76 109Z',
 frame14:'M508 132L678 130L635 157L540 157Z',
@@ -153,13 +153,13 @@ function makeRiver(){
  const textures=['art','region'].map((name,i)=>{gl.uniform1i(loc(name),i);return gl.createTexture()});
  function send(index,img){gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,textures[index]);
  for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)}
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())throw Error('Water texture unavailable')}
  let last;
  return function(im,id,t){
  if(id!==last){canvas.width=Math.min(im.naturalWidth,1600);canvas.height=Math.round(canvas.width*9/16);gl.viewport(0,0,canvas.width,canvas.height);
  const m=document.createElement('canvas');m.width=720;m.height=405;let g=m.getContext('2d');g.filter='blur(4px)';g.fill(new Path2D(rivers[id]),'evenodd');
  send(0,im);send(1,m);gl.uniform1f(loc('rock'),+(id==='frame16'));gl.uniform1f(loc('stillSea'),['te0','te1','te3','frame0','frame6','frame7','frame8','frame11','frame13','frame14'].includes(id)?1:id==12?.2:0);last=id}
- gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLES,0,3);return canvas
+ gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLES,0,3);if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error("Water unavailable");return canvas
  }
 }
 // Local files can deny WebGL texture access. Double-buffer the current on those browsers.

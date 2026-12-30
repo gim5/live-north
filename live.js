@@ -33,6 +33,17 @@ function skyBar(back,label,log,next){
  const repeat=film&&location.hash.split('/').includes('end')&&label==='К фильму';
  return '<div class="sky"><a '+(repeat?'data-screening ':'')+'href="'+back+'">'+ic('back')+(repeat?'Сначала':label)+'</a><a id="openLog" href="'+log+'">'+ic('book')+'Дневник</a>'+nextChapter(next,film)+'</div>'
 }
+function valleyProgress(){
+ // Older releases stored visits only. Preserve an already checked panorama once.
+ const first=fieldbook.entry(0);
+ if(!first.trailVersion){
+  if([0,1,2].every(i=>fieldbook.entry(i).visited)){
+   for(let i=0;i<3;i++){fieldbook.entry(i).legacyDone=true;fieldbook.keep(i)}
+  }
+  first.trailVersion=1;fieldbook.keep(0)
+ }
+ return [0,1,2].map(i=>!!(fieldbook.entry(i).legacyDone||fieldbook.entry(i+5).visited))
+}
 function explore(j){
  const [,from,shot,ms]=location.hash.split('/');
  const isMap=mode==='map'||from==='map';const backUrl=isMap?'#valley':from==='nature'?'#nature':from==='book'?'#book':from==='film'&&ms==='end'?'#watch/0':from==='film'?'#watch/'+(+shot||0)+'/'+(+ms||0):'#read/0/'+j;
@@ -49,12 +60,28 @@ function explore(j){
  }
  const rootHash=mode==='map'?'explore/map':location.hash.slice(1).replace(/\/place\/\d+$/,'');
  function journalLink(i){$('#openLog').href='#journal/'+i+'/'+location.hash.slice(1)}
- function home(){ journalLink(0);
+ function home(){
+ const done=valleyProgress(),count=done.filter(Boolean).length;
+ journalLink(Math.max(0,done.lastIndexOf(true))+5);
+ if(!isMap){
+ stage.classList.add('valleyTrip');
+ if(!count)$('#openLog').hidden=true;
+ const button=$('.sky a:last-child');
+ button.remove();
+ const film=from==='film'||from==='book'||from==='nature';
+ const status=document.createElement('span');status.className='tripCount';status.textContent='Открыто '+count+' из 3';
+ $('.sky').append(status);
+ if(count===3)poem.dataset.ready=film?'movie':'read';
+ }
+ 
  gen++;audio.pause();active=null;clearInterval(fade);stage.classList.remove('brook','near');change(4);view.alt='Избушка у валуна, ручей и озеро между сопками';
- paths.innerHTML=routes.map((r,i)=>'<button style="left:'+r.x+'%;top:'+r.y+'%" data-at="'+i+'">'+(fieldbook.entry(i).visited?'✓ ':'')+r.title+(i===2?'<small>Следы Антэ</small>':'')+'</button>').join('');
+ paths.innerHTML=routes.map((r,i)=>'<button style="left:'+r.x+'%;top:'+r.y+'%" data-at="'+i+'">'+(done[i]?'✓ ':'')+r.title+(i===2?'<small>Следы Антэ</small>':'')+'</button>').join('');
  poem.innerHTML='<h2>Куда пойдём?</h2>';$('.sky a').href=backUrl;$('.sky a').innerHTML=ic('back')+(ms==='end'?'Сначала':backText);
  if(isMap){const a=$('.sky a:last-child');a.href='#map';a.innerHTML=ic('book')+'Читать';a.onclick=e=>{e.preventDefault();mapBooks(3)};$('.poem h2').textContent='Карта сказки'}
- if(from==='book'||from==='nature'){$('.sky a:last-child').href='#read/0';$('.sky a:last-child').innerHTML=ic('book')+'Читать'}
+ if(!isMap){
+ poem.innerHTML=count===3?'<h2>Все три места исследованы!</h2>'+nextChapter(1,poem.dataset.ready==='movie'):'<h2>'+(count?'Куда пойдём теперь?':'Куда пойдём?')+'</h2>';
+ paths.querySelectorAll('button').forEach((el,i)=>el.classList.toggle('completed',done[i]));
+ }
  paths.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>visit(i));
  }
  paths.onclick=e=>{
@@ -68,10 +95,12 @@ function explore(j){
  if(!location.hash.endsWith('/place/'+i)&&!(from==='book'&&routes[shot])){location.hash=rootHash+'/place/'+i;return}
  if(isMap)$('.sky a:last-child').onclick=e=>{e.preventDefault();mapBooks(i)};
  
- fieldbook.find(i);journalLink(i);const r=routes[i];active=r;other=false;stage.classList.add('near');paths.innerHTML='';change(r.pic);view.alt=['Избушка с травяной крышей, валуном и трубой','Ручей среди камней','Тэ на олене смотрит на дом у озера'][i];
- const back=$('.sky a');back.href=isMap?'#map':'#'+rootHash;back.innerHTML=ic('back')+(isMap?'К карте':'В долину');
+ fieldbook.find(i);journalLink(i);
+ if(!isMap){$('.tripCount')?.remove();$('#openLog').hidden=true}
+ const r=routes[i];active=r;other=false;stage.classList.add('near');paths.innerHTML='';change(r.pic);view.alt=['Избушка с травяной крышей, валуном и трубой','Ручей среди камней','Тэ на олене смотрит на дом у озера'][i];
+ const back=$('.sky a');back.removeAttribute('data-screening');back.href=isMap?'#map':'#'+rootHash;back.innerHTML=ic('back')+(isMap?'К карте':'В долину');
  poem.innerHTML='<h2>'+r.question+'</h2><p>'+r.detail+'</p><div><button id="sayLine">'+ic('listen')+'Из сказки</button>'+(i===1?'<button id="again">Стереть след</button>':'<button id="pair">Вид издалека</button>')+'</div>';
- const launch=document.createElement('a');launch.className='newWalk';launch.href='#wild/'+i+'/'+rootHash;launch.innerHTML=ic('compass')+walks[i].name;poem.querySelector('div').prepend(launch);
+ const launch=document.createElement('a');launch.className='newWalk primaryWalk';launch.href='#wild/'+i+'/'+rootHash;launch.innerHTML=ic('compass')+walks[i].name;poem.querySelector('div').prepend(launch);
  save('valleyReturn',location.hash.slice(1));
  const line=libraryBooks.get('teranate').tasks[0].places[i];
  poem.querySelector('div').insertAdjacentHTML('beforeend','<a class="newWalk" href="#read/0/'+line+'/place">В тексте</a>');
@@ -138,6 +167,7 @@ function updateArt(j){if(current<3){
  pic.dataset.scene=j;pic.finish?.();pic.src=photo(id);pic.finish=currentOn(pic,id);pic.alt=labels[current][j];pic.parentElement.style.setProperty('--back','url("'+pic.src+'")')
  }return}let im=$('.picture');if(!im||current!==0)return;let k=pageArt(j);if(im.dataset.pic!=k){im.parentNode.style.setProperty('--back','url('+photo(k)+')');im.finish?.();im.src=photo(k);im.finish=currentOn(im,k);im.dataset.pic=k;im.alt=reel[Number(k.slice(5))].title}}
 function enhance(){
+ if(current===0&&!valleyProgress().every(Boolean))$('.copy .actions a[href="#read/1"]')?.remove();
  const im=$('.picture'),wrap=document.createElement('div');wrap.className='live-image';if(current>2){im.alt=chapters[current][0];wrap.classList.add('engraving')}im.replaceWith(wrap);wrap.append(im);wrap.style.setProperty('--back','url('+im.src+')');
  if(current<3){$('.bar').insertAdjacentHTML('beforeend','<a class="trailRead" aria-label="Исследовать" href="#explore/0">'+ic('compass')+'<span>Исследовать</span></a><a class="jumpfilm" href="#watch/0">'+ic('play')+'Смотреть</a>');wrap.insertAdjacentHTML('beforeend','<a class="openbook" href="#explore/0">'+ic('compass')+'Исследовать</a>');
  $('.copy .actions').insertAdjacentHTML('afterbegin','<a class="pill endExplore">Исследовать</a>');updateArt(pos);}
