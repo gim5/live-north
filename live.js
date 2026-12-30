@@ -15,12 +15,27 @@ function desk(){
 function about(){modal('<h2>Тэранатэ</h2><p>Татьяна Березюк. Сказка. Мурманск, «Добрый Великан», 2022. Художник печатного издания — К. Воронова.</p><p>Новые цифровые иллюстрации для прототипа созданы с помощью генеративной модели. В первых трёх главах доступны иллюстрированные сцены с синтезированной озвучкой. Для остальных глав используется системное чтение вслух. Вопросы и подсказки добавлены к первым трём главам отдельно от авторского текста.</p>')}
 function contents(){halt();modal('<h2>Оглавление</h2><div class="other"><button onclick="listUnits()">Живые главы</button><button onclick="about()">Об издании</button></div>'+chapters.map((_,i)=>row(i)).join(''))}
 function toolbar(title,extra=''){return '<div class="bar"><a href="#book" aria-label="К книге">'+ic('back')+'Тэранатэ</a>'+extra+'<button onclick="contents()" aria-label="Оглавление">'+ic('book')+title+'</button></div>'}
+function nextChapter(next,film){
+ const movie=film&&!!gallery[next];
+ const label=(movie?'Смотреть':'Читать')+' главу '+(next+1);
+ return '<a class="advanceChapter" '+(movie?'data-screening ':'')+'href="'+(movie?'#story/'+next+'/0':'#read/'+next)+'" aria-label="'+label+'. '+safe(chapters[next][0])+'">'+label+' '+ic('next')+'</a>'
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-screening]');
+ if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ history.pushState(null,'',a.hash);
+ display();
+ document.querySelector('.gate button')?.click()
+});
 function skyBar(back,label,log,next){
- return '<div class="sky"><a href="'+back+'">'+ic('back')+label+'</a><a id="openLog" href="'+log+'">'+ic('book')+'Дневник</a><a href="#read/'+next+'">Дальше '+ic('next')+'</a></div>'
+ const film=location.hash.includes('/film/');
+ const repeat=film&&location.hash.split('/').includes('end')&&label==='К фильму';
+ return '<div class="sky"><a '+(repeat?'data-screening ':'')+'href="'+back+'">'+ic('back')+(repeat?'Сначала':label)+'</a><a id="openLog" href="'+log+'">'+ic('book')+'Дневник</a>'+nextChapter(next,film)+'</div>'
 }
 function explore(j){
  const [,from,shot,ms]=location.hash.split('/');
- const isMap=mode==='map'||from==='map';const backUrl=isMap?'#valley':from==='nature'?'#nature':from==='book'?'#book':from==='film'?'#watch/'+(+shot||0)+'/'+(+ms||0):'#read/0/'+j;
+ const isMap=mode==='map'||from==='map';const backUrl=isMap?'#valley':from==='nature'?'#nature':from==='book'?'#book':from==='film'&&ms==='end'?'#watch/0':from==='film'?'#watch/'+(+shot||0)+'/'+(+ms||0):'#read/0/'+j;
  const backText=isMap?'Назад':from==='nature'?'К природе':from==='book'?'К книге':from==='film'?'К фильму':'К тексту';
  const routes=libraryBooks.get('teranate').routes;
  const src=i=>photo('frame'+i);
@@ -37,9 +52,9 @@ function explore(j){
  function home(){ journalLink(0);
  gen++;audio.pause();active=null;clearInterval(fade);stage.classList.remove('brook','near');change(4);view.alt='Избушка у валуна, ручей и озеро между сопками';
  paths.innerHTML=routes.map((r,i)=>'<button style="left:'+r.x+'%;top:'+r.y+'%" data-at="'+i+'">'+(fieldbook.entry(i).visited?'✓ ':'')+r.title+(i===2?'<small>Следы Антэ</small>':'')+'</button>').join('');
- poem.innerHTML='<h2>Куда пойдём?</h2>';$('.sky a').href=backUrl;$('.sky a').innerHTML=ic('back')+backText;
+ poem.innerHTML='<h2>Куда пойдём?</h2>';$('.sky a').href=backUrl;$('.sky a').innerHTML=ic('back')+(ms==='end'?'Сначала':backText);
  if(isMap){const a=$('.sky a:last-child');a.href='#map';a.innerHTML=ic('book')+'Читать';a.onclick=e=>{e.preventDefault();mapBooks(3)};$('.poem h2').textContent='Карта сказки'}
- if(from==='book'||from==='film'||from==='nature'){$('.sky a:last-child').href='#read/0';$('.sky a:last-child').innerHTML=ic('book')+'Читать'}
+ if(from==='book'||from==='nature'){$('.sky a:last-child').href='#read/0';$('.sky a:last-child').innerHTML=ic('book')+'Читать'}
  paths.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>visit(i));
  }
  paths.onclick=e=>{

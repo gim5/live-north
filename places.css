@@ -81,3 +81,34 @@
 .studyPage a,.conclude,.responses a{background:#18524f;color:#fff4db;padding:12px 18px;border-radius:20px;overflow-wrap:anywhere}
 .studyPage footer{display:flex;justify-content:space-between;flex-wrap:wrap}
 .studyPage blockquote{margin:12px;border-left:3px solid #bc8742;padding-left:14px}
+
+.movie.finished .trailFilm,.movie.finished .cue,.movie.finished .subtitle{display:none!important}
+.movie.finished .gate{padding:16px;background:linear-gradient(transparent,#071f26ed);place-content:end center}
+.outro{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding-bottom:3vh}
+.movie .outro h2{width:100%;font-size:clamp(24px,3.2vw,48px);margin-bottom:10px}
+.movie .outro :is(a,button){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:10px 18px;font:600 17px onest,sans-serif;border-radius:32px}
+.movie .outro :is(.advanceChapter,.replay){background:#112e34d9;color:#fff4db;border:1px solid #fff6}
+.movie .outro :is(a,button):hover,.grove .sky a.advanceChapter{background:#ffedc5;color:#12383a}
+@media(max-width:720px){
+ .movie.finished .gate{position:relative;inset:auto;display:block;padding:18px 4px;background:none}
+ .movie.finished .screen{overflow:visible}
+ .movie.finished .gate{top:100%}
+ .movie.finished{justify-content:flex-start;padding-top:4vh}
+ .movie.finished .outro{display:grid;justify-items:stretch}
+ .movie.finished .outro h2{font-size:23px}
+ .grove .sky :is(a,button){padding-inline:7px;font-size:13px;gap:3px}
+ .grove .sky i{display:none}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .movie.finished .screen{display:flex;flex-direction:column;justify-content:center;overflow:auto;padding:74px 0 18px}
+ .movie.finished .screen canvas{position:static;width:100%;height:auto;flex:none}
+ .movie.finished .screen .gate{position:static;width:100%;padding:16px;flex:none}
+ .movie.finished .outro{padding:0;gap:8px}
+ .movie.finished .outro h2{margin-bottom:3px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .movie.finished .screen .gate{position:absolute;inset:0;display:grid;place-content:end center;padding:8px}
+ .movie.finished .outro{display:flex;gap:6px;padding:0}
+ .movie.finished .outro :is(a,button){padding:6px 10px;font-size:14px;min-width:0}
+}
+@media(max-width:720px) and (orientation:portrait){.movie.finished .screen canvas{transform:none!important;max-height:34svh;object-fit:contain}.movie.finished .screen{justify-content:safe center}}

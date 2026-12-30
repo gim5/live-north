@@ -12,11 +12,11 @@ function discoveries(i,e){
 function look(i,j){
  soundOff();
  const winter=i===2,id=i+7,e=fieldbook.entry(id),list=episodes[i],wide=winter?8:12,area=winter?'В избушку':'В тундру',parts=location.hash.split('/');
- const film=parts[3]==='film'?Math.max(0,parseInt(parts[4])||0):null;
+ const film=parts[3]==='film'&&parts[4]==='end'?'end':parts[3]==='film'?Math.max(0,parseInt(parts[4])||0):null;
  j=Math.max(0,Math.min(j,chapters[i][1].length-1));
  const base='look/'+i+'/'+j+(film===null?'':'/film/'+film),k=parts.at(-2)==='place'?Number(parts.at(-1)):-1,r=list[k],here=base+(r?'/place/'+k:'');
  save('return'+i,here);
- const back=film===null?'read/'+i+'/'+j:'story/'+i+'/'+j+'/'+film;
+ const back=film==='end'?'story/'+i+'/0':film===null?'read/'+i+'/'+j:'story/'+i+'/'+j+'/'+film;
  const book=e.discoveries??={};
  document.title=(r?r[4]:chapters[i][0])+' | Живой Север';
  const bar=skyBar('#'+(r?base:back),r?area:film===null?'К тексту':'К фильму','#journal/'+id+'/'+here,i+1);
