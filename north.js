@@ -15,7 +15,7 @@ function soundOff(){if(ambient){audio.suspend();ambient=false}}
 
 function poem(e){return (e.words||[]).filter(s=>s?.trim()).join('\n')}
 function journalCreation(n,e){
- let sea=n===8,leaf=$('.leftleaf');leaf.classList.add('created');let link=$('.listenrow a');link.href='#try/'+(n-7);link.textContent=sea?'К строкам':'К варежке';
+ let sea=n===8,leaf=$('.leftleaf');leaf.classList.add('created');let link=$('.listenrow a');link.href='#try/'+(n-7);link.textContent=sea?'На берег':'К варежке';
  discoveries(n-7,e);let content=sea?poem(e):e.wish;
  if(!sea){leaf.querySelector('figure').insertAdjacentHTML('beforeend',gift(e));leaf.querySelector('h2').textContent=e.toWhom||'Мой подарок'}
  if(content){leaf.querySelector('p').textContent=content;leaf.querySelector('p').style.whiteSpace='pre-line';$('#listenNote').textContent='Послушать';$('#listenNote').onclick=()=>sayText(content)}else $('#listenNote').remove();
@@ -26,22 +26,18 @@ function sheet(i,e){
 }
 function exercise(i){
  soundOff();let sea=i===1,id=7+i,e=fieldbook.entry(id),v=location.hash.split('/')[2],k=sea?Number(v??e.current??0):0;
- if(!voices[k])k=0;e.words??=[];e.knit??=0;e.color??=0;e.pattern??=0;e.choice??=0;
+ if(sea){
+ const base=returnLook(1).split('/place/')[0];
+ const dest=base+(v!==undefined&&voices[k]?'/place/'+k:'');
+ history.replaceState(null,'','#'+dest);
+ return look(1,Number(base.split('/')[2]))
+ }e.words??=[];e.knit??=0;e.color??=0;e.pattern??=0;e.choice??=0;
  document.title=units[i].task+' | Живой Север';
- main.innerHTML='<section class="north">'+toolbar('Главы','<a href="#atelier">Мой дневник</a>')+'<div class="atelier"><div id="preview"></div><article><small>Глава '+(i+1)+'</small><h1>'+units[i].task+'</h1><div id="work"></div><div class="controls"><button id="ready" class="jade">'+(sea?'Сохранить миниатюру':'Вручить подарок')+'</button><button id="speak" class="soft">Послушать</button></div><div id="saved" role="status"></div><div class="footNav"><a href="#'+returnLook(i)+'">К рисунку</a><a href="#journal/'+id+'/try/'+i+'">К записи →</a></div></article></div></section>';
+ main.innerHTML='<section class="north">'+toolbar('Главы','<a href="#atelier">Мой дневник</a>')+'<div class="atelier"><div id="preview"></div><article><small>Глава '+(i+1)+'</small><h1>'+units[i].task+'</h1><div id="work"></div><div class="controls"><button id="ready" class="jade">'+'Вручить подарок'+'</button><button id="speak" class="soft">Послушать</button></div><div id="saved" role="status"></div><div class="footNav"><a href="#'+returnLook(i)+'">К рисунку</a><a href="#journal/'+id+'/try/'+i+'">К записи →</a></div></article></div></section>';
  const work=$('#work'),msg=$('#saved');
  function refresh(){ $('#preview').innerHTML=sheet(i,e);if(!sea)$('#preview .gift').style.clipPath='inset('+Math.max(0,64-e.knit*16)+'% 0 0)';$('#speak').disabled=!(sea?poem(e):e.wish?.trim())}
  function persist(){msg.textContent=fieldbook.keep(id)?'Черновик сохранён':'Не хватает места. Распечатай работу.';refresh()}
- if(sea){
- work.innerHTML='<p>Дай голос каждому из четырёх образов. Напиши целую строку своими словами или возьми начало из подсказки.</p><div class="controls">'+voices.map((a,n)=>'<button class="soft object" data-n="'+n+'">'+a[0]+'</button>').join('')+'</div><p id="quote"></p><label for="phrase"></label><textarea rows="3" maxlength="96" id="phrase"></textarea><div class="footNav"><button id="startLine">Взять начало</button><button id="advance">Следующая строка →</button></div>';
- let input=$('#phrase');
- function select(n){k=e.current=n;history.replaceState(null,'','#try/1/'+n);all('.object').forEach((a,j)=>{a.setAttribute('aria-pressed',j===n);a.textContent=voices[j][0]+(e.words[j]?.trim()?' ✓':'')});$('#quote').innerHTML=voices[n][1]+' <a href="#read/1/'+episodes[1][n][6]+'/craft/'+n+'">В сказке</a>';$('#work label').textContent=voices[n][2];input.value=e.words[n]||'';input.placeholder=voices[n][3];$('#startLine').disabled=!!input.value;fieldbook.keep(id)}
- all('.object').forEach((a,n)=>a.onclick=()=>select(n));select(k);
- input.oninput=()=>{e.words[k]=input.value;$('#startLine').disabled=!!input.value;all('.object')[k].textContent=voices[k][0]+(input.value.trim()?' ✓':'');persist()};
- $('#startLine').onclick=()=>{input.value=voices[k][3].slice(0,-1)+' ';input.oninput();input.focus()};
- $('#advance').onclick=()=>{select((k+1)%4);input.focus()}
- }else{
- const buttons=(arr,cls)=>'<div class="controls">'+arr.map((t,n)=>'<button class="soft '+cls+'" aria-label="'+t+'" '+(cls==='ball'?'style="--yarn:'+threadColors[n]+'"':'')+'>'+t+'</button>').join('')+'</div>';
+ { const buttons=(arr,cls)=>'<div class="controls">'+arr.map((t,n)=>'<button class="soft '+cls+'" aria-label="'+t+'" '+(cls==='ball'?'style="--yarn:'+threadColors[n]+'"':'')+'>'+t+'</button>').join('')+'</div>';
  work.innerHTML='<label for="toWhom">Кому ты подаришь тепло?</label><input id="toWhom" maxlength="32" placeholder="Например, бабушке"><details id="compare"><summary>Как объясняют тепло гномы и Тэ?</summary>'+buttons(['Гномы','Тэ'],'version')+'<p id="idea"></p><label for="thought">Чем отличаются их объяснения?</label><textarea rows="2" maxlength="180" id="thought"></textarea></details><label>Выбери клубок и узор</label>'+buttons(['Рябина','Хвоя','Море','Вереск'],'ball')+buttons(['Волны','Снежинка','Сердце'],'motif')+'<label id="count"></label><div class="loops">'+Array.from({length:4},(_,j)=>'<button aria-label="Петля '+(j+1)+'"></button>').join('')+'</div><label for="wish">Что ты хочешь пожелать?</label><textarea rows="2" maxlength="96" id="wish" placeholder="Пусть тебе…"></textarea>';
  for(const name of ['wish','toWhom','thought']){let el=$('#'+name);el.value=e[name]||'';el.oninput=()=>{e[name]=el.value;persist()}}
  $('#compare').open=v!==undefined||!e.thought;
@@ -55,8 +51,7 @@ function exercise(i){
  }
  refresh();$('#speak').onclick=()=>sayText(sea?poem(e):e.wish);
  $('#ready').onclick=()=>{
- if(sea){let n=voices.findIndex((a,n)=>!e.words[n]?.trim()||e.words[n].trim()===a[3].slice(0,-1));if(n>=0){all('.object')[n].click();msg.textContent='Дополни строку «'+voices[n][0]+'».';$('#phrase').focus();return}}
- else if(!e.toWhom?.trim()||!e.wish?.trim()||e.knit!==4){msg.textContent='Укажи адресата, свяжи четыре петли и добавь пожелание.';return}
+ if(!e.toWhom?.trim()||!e.wish?.trim()||e.knit!==4){msg.textContent='Укажи адресата, свяжи четыре петли и добавь пожелание.';return}
  const works=data('works',[]),item={i,date:new Date().toLocaleDateString('ru-RU'),e:{words:e.words,wish:e.wish,toWhom:e.toWhom,color:e.color,pattern:e.pattern,thought:e.thought,choice:e.choice,knit:e.knit}};
  works.push(item);if(!save('works',JSON.stringify(works))){msg.textContent='Не удалось сохранить. Освободи место в браузере.';return}location.hash='card/'+(works.length-1)
  }

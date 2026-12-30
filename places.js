@@ -9,9 +9,17 @@ function discoveries(i,e){
  $('.listenrow').insertAdjacentHTML('afterend','<button id="findings">Мои открытия · '+rows.length+'</button>');
  $('#findings').onclick=()=>{modal('<h2>Мои открытия</h2>'+(rows.join('')||'<p>Выбери место на рисунке и запиши, что заметил.</p>')+'<a class="jade" href="#'+base+'">К общему виду</a>');dlg.querySelectorAll('a').forEach(a=>a.onclick=()=>dlg.close())}
 }
+function coastDone(book,n){
+ const d=book[n];
+ return !!d?.result&&(![0,3].includes(n)||d.got?.length===2)
+}
+function coastComplete(){
+ const book=fieldbook.entry(8).discoveries||{};
+ return episodes[1].every((_,n)=>coastDone(book,n))
+}
 function look(i,j){
  soundOff();
- const winter=i===2,id=i+7,e=fieldbook.entry(id),list=episodes[i],wide=winter?8:12,area=winter?'В избушку':'В тундру',parts=location.hash.split('/');
+ const winter=i===2,id=i+7,e=fieldbook.entry(id),list=episodes[i],wide=winter?8:12,area=winter?'В избушку':'На берег',parts=location.hash.split('/');
  const film=parts[3]==='film'&&parts[4]==='end'?'end':parts[3]==='film'?Math.max(0,parseInt(parts[4])||0):null;
  j=Math.max(0,Math.min(j,chapters[i][1].length-1));
  const base='look/'+i+'/'+j+(film===null?'':'/film/'+film),k=parts.at(-2)==='place'?Number(parts.at(-1)):-1,r=list[k],here=base+(r?'/place/'+k:'');
@@ -22,6 +30,21 @@ function look(i,j){
  const bar=skyBar('#'+(r?base:back),r?area:film===null?'К тексту':'К фильму','#journal/'+id+'/'+here,i+1);
  main.innerHTML='<section class="grove '+(winter?'hearth ':'')+(r?'near':'far')+'"><div class="vista'+(r?' land':'')+'"><img class="view"><div class="'+(r?'spots':'paths')+'"></div></div>'+bar+
    (r?'<article class="poem roam detail"></article>':'<div class="poem"><h2>Куда пойдём?</h2></div>')+'</section>';
+ if(!winter){
+ $('.grove').classList.add('valleyTrip','coast');
+ $('.sky .advanceChapter').remove();
+ const count=list.filter((_,n)=>finished(n)).length;
+ if(r||!count)$('#openLog').remove();
+ 
+ if(!r){
+ $('.sky').insertAdjacentHTML('beforeend','<span class="tripCount">Открыто '+count+' из 4</span>');
+ if(count===list.length)$('.poem').innerHTML='<h2>Все четыре места исследованы!</h2>'+nextChapter(2,film!==null);
+ }
+ }
+ function finished(n){
+ const d=book[n];
+ return winter?!!d?.result:coastDone(book,n)
+ }
  const land=$('.vista'),im=$('.view'),spots=$('.spots, .paths'),panel=$('.poem'),voice=new Audio();
  im.alt=r?r[0]:winter?'Тэ вяжет в избушке':'Тэ на берегу Баренцева моря';
  let end;
@@ -33,7 +56,7 @@ function look(i,j){
  const a=document.createElement('button');a.type='button';a.className=(r?'roamPin ':'')+cls;a.style.left=x+'%';a.style.top=y+'%';a.textContent=name;a.onclick=fn;target.append(a);return a
  }
  if(!r){
- list.forEach(([name,x,y],n)=>marker(spots,(book[n]?.result?'✓ ':'')+name,x,y,()=>location.hash=base+'/place/'+n,book[n]?.result?'found':''));
+ list.forEach(([name,x,y],n)=>marker(spots,(finished(n)?'✓ ':'')+name,x,y,()=>location.hash=base+'/place/'+n,finished(n)?(winter?'found':'completed'):''));
  spots.onclick=ev=>{if(ev.target!==spots)return;const [x,y]=xy(ev);let best=24,to;list.forEach(([,a,b],n)=>{let dist=Math.hypot((a-x)*1.6,b-y);if(dist<best){best=dist;to=n}});if(to!=null)location.hash=base+'/place/'+to};
  return
  }
@@ -41,15 +64,43 @@ function look(i,j){
  panel.innerHTML='<h2>'+r[4]+'</h2><p id="guide">'+r[5]+'</p><div id="actions"></div><p role="status" id="answer"></p><div class="extract"><button id="hear">'+ic('listen')+'Из сказки</button><a href="#read/'+i+'/'+clip+'/look">В тексте '+ic('next')+'</a></div><label for="thought">'+r[7]+'</label><textarea rows="2" maxlength="400" id="thought" placeholder="Моя запись в дневнике…">'+safe(d.note)+'</textarea><small id="savedNote"></small>';
  const actions=$('#actions'),ans=$('#answer'),hear=$('#hear');
  function keep(){e.visited=true;fieldbook.keep(id)}
- function result(s){ans.textContent=d.result=s;keep();let log=data('path'+i,{});log.seen=list.flatMap((_,n)=>book[n]?.result?[n]:[]);log.k=k;if(winter){log.rays=book[4]?.rays||0;log.tastes=book[3]?.got||[]}save('path'+i,JSON.stringify(log))}
+ function result(s){ans.textContent=d.result=s;if(!winter)showLine();keep();let log=data('path'+i,{});log.seen=list.flatMap((_,n)=>finished(n)?[n]:[]);log.k=k;if(winter){log.rays=book[4]?.rays||0;log.tastes=book[3]?.got||[]}save('path'+i,JSON.stringify(log))}
  ans.textContent=d.result||'';
- panel.insertAdjacentHTML('beforeend','<a class="newWalk" href="#try/'+i+(winter?'':'/'+k)+'">'+(winter?'Создать варежку':'Написать строку')+'</a>');
- $('#thought').oninput=ev=>{d.note=ev.target.value;keep()};
+ function showLine(){
+ const box=$('.coastLine');
+ box.hidden=!finished(k);
+ if(!box.hidden){$('#guide').hidden=true;$('#actions').hidden=true;$('.sky').hidden=true}
+ }
+ if(!winter){
+ e.words??=[];
+ panel.querySelector('.extract').remove();
+ panel.querySelector('label').remove();
+ $('#thought').remove();
+ panel.insertAdjacentHTML('beforeend','<div class="coastLine"><label for="phrase"></label><textarea rows="1" maxlength="400" id="phrase"></textarea><a class="advanceChapter" href="#'+base+'">Вернуться на берег '+ic('next')+'</a></div>');
+ const input=$('#phrase');
+ panel.querySelector('label').textContent=voices[k][2];
+ input.placeholder=voices[k][3];
+ input.value=e.words[k]??d.note??'';
+ input.oninput=()=>{
+ e.words[k]=input.value;e.current=k;e.visited=true;
+ $('#savedNote').textContent=fieldbook.keep(id)?'В дневнике':'Не удалось сохранить';
+ };
+ input.onchange=()=>{
+ if(!voices.every((v,n)=>e.words[n]?.trim()))return;
+ const works=data('works',[]);
+ if(!works.some(w=>w.i===1&&JSON.stringify(w.e.words)===JSON.stringify(e.words))){
+ works.push({i,date:new Date().toLocaleDateString('ru-RU'),e:{words:e.words}});
+ save('works',JSON.stringify(works))
+ }
+ };
+ showLine()
+ }else panel.insertAdjacentHTML('beforeend','<a class="newWalk" href="#try/2">Создать варежку</a>');
+ if(winter)$('#thought').oninput=ev=>{d.note=ev.target.value;keep()};
  function listen(n){
  voice.pause();let f='narration/c'+i+'_'+n+'.mp3';voice.src=typeof resources==='undefined'?f:resources[f];
- hear.textContent='Остановить';voice.play().catch(err=>{if(err.name!=='AbortError'&&im.isConnected){voice.onended();modal('<h2>Из сказки</h2><p>'+safe(chapters[i][1][n])+'</p>')}})
+ if(hear)hear.textContent='Остановить';voice.play().catch(err=>{if(err.name!=='AbortError'&&im.isConnected){voice.onended();modal('<h2>Из сказки</h2><p>'+safe(chapters[i][1][n])+'</p>')}})
  }
- voice.onended=()=>hear.innerHTML=ic('listen')+'Послушать';hear.onclick=()=>{if(voice.paused)listen(clip);else{voice.pause();voice.onended()}};
+ voice.onended=()=>{if(hear)hear.innerHTML=ic('listen')+'Послушать'};if(hear)hear.onclick=()=>{if(voice.paused)listen(clip);else{voice.pause();voice.onended()}};
  function action(name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;actions.append(b);return b}
  function xy(ev){const b=spots.getBoundingClientRect();return [[ev.clientX,b.left,b.width],[ev.clientY,b.top,b.height]].map(([v,a,w])=>Math.min(100,Math.max(0,Math.round(1000*(v-a)/w)/10)))}
  function drag(move,up){
@@ -125,6 +176,7 @@ function look(i,j){
  if(d.open)weave();else chest();
  action('К сундучку',()=>{d.open=false;keep();chest()});action('Распустить нити',()=>{d.rays=0;d.open=true;delete d.result;ans.textContent='';keep();weave()})
  }
+ if(!winter)return;
  const far=action('Общий вид',()=>{if(far.dataset.on){far.removeAttribute('data-on');far.textContent='Общий вид';overview.remove();spots.inert=false;land.classList.remove('compare');return}
  spots.inert=true;far.dataset.on='1';far.textContent='Снова вблизи';land.classList.add('compare');land.append(overview)});
  actions.addEventListener('click',ev=>{if(far.dataset.on&&ev.target!==far&&ev.target!==actions)far.click()},true);

@@ -167,6 +167,7 @@ function updateArt(j){if(current<3){
  pic.dataset.scene=j;pic.finish?.();pic.src=photo(id);pic.finish=currentOn(pic,id);pic.alt=labels[current][j];pic.parentElement.style.setProperty('--back','url("'+pic.src+'")')
  }return}let im=$('.picture');if(!im||current!==0)return;let k=pageArt(j);if(im.dataset.pic!=k){im.parentNode.style.setProperty('--back','url('+photo(k)+')');im.finish?.();im.src=photo(k);im.finish=currentOn(im,k);im.dataset.pic=k;im.alt=reel[Number(k.slice(5))].title}}
 function enhance(){
+ if(current===1&&!coastComplete())$('.copy .actions a[href="#read/2"]')?.remove();
  if(current===0&&!valleyProgress().every(Boolean))$('.copy .actions a[href="#read/1"]')?.remove();
  const im=$('.picture'),wrap=document.createElement('div');wrap.className='live-image';if(current>2){im.alt=chapters[current][0];wrap.classList.add('engraving')}im.replaceWith(wrap);wrap.append(im);wrap.style.setProperty('--back','url('+im.src+')');
  if(current<3){$('.bar').insertAdjacentHTML('beforeend','<a class="trailRead" aria-label="Исследовать" href="#explore/0">'+ic('compass')+'<span>Исследовать</span></a><a class="jumpfilm" href="#watch/0">'+ic('play')+'Смотреть</a>');wrap.insertAdjacentHTML('beforeend','<a class="openbook" href="#explore/0">'+ic('compass')+'Исследовать</a>');
