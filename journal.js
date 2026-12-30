@@ -159,10 +159,11 @@ const fieldbook=(()=>{
  main.innerHTML='<section class="logbook">'+journalHeader(back)+'<div class="folio"></div></section>';
  const folio=$('.folio'),player=new Audio();
  const trip=back.match(/^(?:wild\/[012]\/)?(explore\/(?:film\/\d+\/(?:end|\d+)|book|nature|\d+))(?:\/step\/[012]|\/place\/[012])?$/);
- if(trip){
+ const coast=back.match(/^(look\/1\/\d+(?:\/film\/(?:end|\d+))?)(?:\/place\/\d+)?$/);
+ if(trip||coast){
  $('.logbook').classList.add('tripNote');
  const header=$('.loghead'),a=header.querySelector('a');
- a.href='#'+trip[1];a.innerHTML=ic('back')+'Вернуться в долину';a.className='toPanorama';
+ a.href='#'+(coast||trip)[1];a.innerHTML=ic('back')+(coast?'Вернуться на берег':'Вернуться в долину');a.className='toPanorama';
  for(const el of header.children)if(el!==a)el.hidden=true
  }
  $('#indexNote').onclick=()=>{modal('<h2>Мои страницы</h2>'+leaves.map((l,n)=>'<button class="row" data-leaf="'+n+'"><img alt="" src="'+photo(n>=8?l[1]:'frame'+l[1])+'"><span>'+l[0]+'<small>'+(entry(n).lines.length||entry(n).note||entry(n).words?.some(x=>x?.trim())||entry(n).color!=null||entry(n).pattern!=null||entry(n).toWhom||entry(n).wish||entry(n).spot||entry(n).trace?'Есть моя запись':entry(n).visited?(n>=5?'Открытие':'Здесь я был'):'Заглянуть')+'</small></span></button>').join(''));all('[data-leaf]').forEach(b=>b.onclick=()=>{dlg.close();page(+b.dataset.leaf)})};

@@ -79,7 +79,7 @@ if(c){trip.onclick=()=>{const h=bookmark()||'story/'+c+'/'+frame+'/0';history.re
  ended=true;save('film','');show();opts.open=false;
  const explore=c?'#look/'+c+'/'+frame+'/film/end':'#explore/film/11/end';
  root.classList.add('finished');
- gate.innerHTML='<div class="outro"><h2>'+safe(title)+'</h2><a class="prime" href="'+explore+'">'+ic('compass')+'Исследовать '+['долину','берег','избушку'][c]+'</a>'+(c||valleyProgress().every(Boolean)?nextChapter(c+1,true):'')+'<button class="replay">Смотреть ещё раз</button></div>';
+ gate.innerHTML='<div class="outro"><h2>'+safe(title)+'</h2><a class="prime" href="'+explore+'">'+ic('compass')+'Исследовать '+['долину','берег','избушку'][c]+'</a>'+((c===1?coastComplete():c||valleyProgress().every(Boolean))?nextChapter(c+1,true):'')+'<button class="replay">Смотреть ещё раз</button></div>';
  run.textContent='Сначала'
  };
  gate.onclick=e=>{if(e.target.closest('button'))play()};run.onclick=toggle;
