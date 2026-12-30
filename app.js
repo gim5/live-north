@@ -64,11 +64,26 @@ function shelf(){
 function row(i,s=''){return '<a class="row" href="#read/'+i+'">'+(s?'<img src="'+photo(art[i])+'" alt="">':'')+'<span><small>'+(s||'Глава '+(i+1)+(i<3?' / Читать, смотреть, исследовать':' / Читать'))+'</small>'+chapters[i][0]+'</span>'+ic('next')+'</a>'}
 function regionMap(){
  document.title='Карта Севера | Живой Север';
- const zones=[{name:'Тэранатэ',route:'book',x:52,y:26}];
- const labels=zones.map(({name,route,x,y})=>
-  '<a class="storyPin" href="#'+route+'" style="left:'+x+'%;top:'+y+'%">'+ic('book')+name+ic('next')+'</a>'
- ).join('');
- main.innerHTML='<section class="kolaMap"><div class="kolaArt"><img src="'+photo('kola')+'" alt="Заснеженный Кольский полуостров между Баренцевым и Белым морями"><span class="barents">Баренцево море</span><span class="whiteSea">Белое море</span>'+labels+'</div><a class="mapReturn" href="#valley">'+ic('back')+'Назад</a><h1>Кольский полуостров</h1><small class="geoCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://github.com/tilezen/joerd/blob/master/attribution.md" target="_blank" rel="noopener">Mapzen</a></small></section>'
+ main.innerHTML='<section class="kolaMap"><div class="mapViewport" tabindex="0" aria-label="Карта Севера. Перемещайтесь по карте стрелками или перетаскиванием"><div class="kolaArt"><img draggable="false" src="'+photo('kola')+'" alt="Зимний Кольский полуостров между Баренцевым и Белым морями"><a class="storyHouse" href="#book" aria-label="Открыть сказку Тэранатэ"><span>Тэранатэ</span></a></div></div><a class="mapReturn" href="#valley">'+ic('back')+'Назад</a><h1>Кольский полуостров</h1></section>';
+ const view=$('.mapViewport'),house=$('.storyHouse');
+ function frame(){
+  view.scrollLeft=house.offsetLeft-view.clientWidth/2;
+  view.scrollTop=Math.min((view.scrollHeight-view.clientHeight)/2,Math.max(0,house.offsetTop-view.clientHeight*.34))
+ }
+ frame();
+ const observer=new ResizeObserver(frame);
+ observer.observe(view);
+ stop=()=>observer.disconnect();
+ let start=null;
+ view.onpointerdown=e=>{
+  if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('a'))return;
+  view.setPointerCapture(e.pointerId);
+  start=[e.clientX+view.scrollLeft,e.clientY+view.scrollTop]
+ };
+ view.onpointermove=e=>{
+  if(start&&view.hasPointerCapture(e.pointerId))view.scrollTo(start[0]-e.clientX,start[1]-e.clientY)
+ };
+ view.onlostpointercapture=()=>{start=null};
 }
 function halt(){if($('.soundText'))$('.soundText').textContent='Слушать';voice++;window.speechSynthesis?.cancel();if($('#talk'))$('#talk').innerHTML=ic('listen');all('.active').forEach(e=>e.classList.remove('active'))}
 function talk(){if(!window.speechSynthesis)return modal('<h2>Озвучка недоступна</h2>');if(speechSynthesis.speaking){halt();return}let v=++voice;function say(){if(v!==voice)return;save('mark',current+'/'+pos);updateArt(pos);let p=$('#p'+pos);if(!p){pos=0;halt();return}all('.active').forEach(e=>e.classList.remove('active'));p.classList.add('active');p.scrollIntoView({block:'center'});let u=new SpeechSynthesisUtterance(p.innerText);u.lang='ru-RU';chooseReader(u);u.onend=()=>{if(v===voice){if(pos+1>=chapters[current][1].length){halt();return}pos++;say()}};u.onerror=()=>{if(v===voice){halt();modal('<h2>Нет доступного голоса</h2>Для озвучки нужен русский голос в браузере.')}};speechSynthesis.speak(u);$('#talk').innerHTML=ic('pause');if($('.soundText'))$('.soundText').textContent='Стоп'}say()}
