@@ -170,3 +170,51 @@
 .kolaMap a:focus-visible{outline:3px solid #ffe2a1;outline-offset:3px}
 @media(max-width:620px){.kolaMap h1{top:calc(58px + env(safe-area-inset-top));font-size:clamp(18px,5.6vw,23px)}.kolaMap .mapReturn{top:calc(8px + env(safe-area-inset-top))}}
 html:has(.kolaMap),body:has(.kolaMap){overscroll-behavior:none;overflow:hidden}
+
+.fieldDiary{min-height:100dvh;background:linear-gradient(#071c32aa,#061329ee),url(art/valley.webp) center/cover fixed;color:#fff4d9;padding:12px 4vw 24px;font:18px onest,sans-serif}
+.diaryTop,.diaryBody,.diaryCover span,.diaryGo,.diaryTop a,.diaryTabs a{display:flex;align-items:center;justify-content:center;gap:10px}
+.diaryTop{justify-content:space-between;position:relative;z-index:5}
+.diaryTop a,.diaryTools summary,.diaryCover span,.diaryGo{border:1px solid #fff6;border-radius:32px;background:#102e47db;padding:10px 19px;cursor:pointer;min-height:46px;color:#fff3d4}
+.diaryTools{position:relative}
+.diaryTools summary{list-style:none}
+.diaryTools[open]{position:absolute;right:0;top:0;background:#112d48;padding:10px;border-radius:20px}
+.diaryTools button{display:block;color:inherit;padding:12px;border:0;background:none;font:inherit}
+.diaryTools button:hover{background:#ffffff20}
+.diaryBody{min-height:calc(100dvh - 90px);perspective:1700px}
+.diaryCover{display:grid;justify-items:center;gap:16px}
+.diaryCover img{width:min(76vw,47dvh,520px);border-radius:3%;box-shadow:6px 6px #d4bd91,10px 10px #0f233e,12px 20px 34px #000b;transition:transform .35s}
+.diaryCover:hover img{transform:rotateY(-6deg)}
+.diarySpread{position:relative;width:min(84vw,125dvh,1170px);margin-right:4vw;display:grid;grid-template-columns:1fr 1fr;border:9px solid #132c47;border-radius:20px;box-shadow:0 12px 38px #0009,0 0 0 2px #b99255;container-type:inline-size}
+.diarySpread aside,.diarySpread article{min-width:0;height:68cqw;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2cqw;padding:5cqw;background:linear-gradient(95deg,#efdaaf88,transparent 35%,transparent 86%,#7d4d2229),#fff1d2;color:#37291f;border-radius:10px;box-shadow:inset 0 0 18px #98643066;overflow:auto}
+.diarySpread article{background:linear-gradient(90deg,#88532042,transparent 13%,#fff3d2a1),#fff1d2;transform-origin:left center}
+.diarySpread aside:before,.diarySpread article:after{content:'';position:absolute;top:1%;bottom:1%;width:1.35%;left:1%;background:repeating-conic-gradient(from 45deg,#a03322 0 25%,#efc973 0 50%,#203a55 0 75%,#fff3ce 0) 0 0/1.35cqw 1.35cqw}
+.diarySpread article:after{left:auto;right:1%}
+.diarySpread :is(h1,h2){font:500 clamp(20px,3cqw,38px)/1.2 literata,serif;color:#382819;margin:0}
+.diarySpread small,.closeDiary{color:#805035;overflow-wrap:anywhere}
+.diarySpread article img{width:100%;height:25cqw;object-fit:cover;border:5px solid #fffaf0;box-shadow:0 2px 6px #53351c55;transform:rotate(-1deg)}
+.diarySpread p{font:clamp(16px,1.9cqw,23px)/1.45 literata,serif;overflow:auto;overflow-wrap:anywhere;white-space:pre-line;margin:0;min-height:3em}
+.diaryIndex{overflow:auto;position:relative}
+.diaryIndex a{display:block;padding:13px 10px;color:#183853;border-bottom:1px solid #ad8b5655;font-size:clamp(16px,2.1cqw,24px)}
+.diaryIndex a:is(:hover,[aria-current]){background:#d9b6774d;color:#822e1a}
+.diaryGo{background:#173e53;align-self:start;font-size:clamp(15px,1.9cqw,21px)}
+.diarySpread .diaryTabs{display:flex;position:absolute;inset:10% auto 10% 100%;flex-direction:column;justify-content:space-evenly;gap:4px;background:none;padding:0;transform:none}
+.diaryTabs a{width:clamp(44px,6cqw,68px);height:clamp(48px,8cqw,85px);border-radius:0 10px 10px 0;background:#224875;color:#ffedc5;box-shadow:0 4px 7px #0006;outline:1px dashed #ffe3a890;outline-offset:-5px;font-size:25px}
+.diaryTabs a:nth-child(2){background:#41623b}.diaryTabs a:nth-child(3){background:#963d30}.diaryTabs a:nth-child(4){background:#966320}
+.diaryTabs a:is([aria-current],:hover){width:120%;filter:brightness(1.25)}
+.diaryTabs a:focus-visible{outline:3px solid white}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){.diarySpread article{animation:leafOpen .42s ease-out}@keyframes leafOpen{from{transform:perspective(1300px) rotateY(-62deg);opacity:.4}}}
+@media(max-width:760px){
+ .diarySpread{display:block;width:100%;margin:68px 0 0;border-width:5px}
+ .diarySpread aside,.diarySpread article{height:auto;gap:15px;padding:22px}
+ .diarySpread aside:before,.diarySpread article:after{display:none}
+ .diarySpread article img{height:clamp(130px,42vw,240px)}
+ .diarySpread .diaryTabs{inset:auto 0 100%;flex-direction:row}
+ .diaryTabs a,.diaryTabs a:is([aria-current],:hover){width:19%;height:52px;border-radius:9px 9px 0 0}
+ .diaryIndex{max-height:120px}.diaryIndex a{padding:9px}
+ .diarySpread aside:has(.diaryIndex a:only-child) .diaryIndex{display:none}
+ .diarySpread small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.diaryCover:hover img{transform:none}}
+
+.diarySpread article canvas{width:100%;height:auto;background:#fff9e9;box-shadow:0 2px 6px #53351c55}
+.diarySpread aside{background-image:linear-gradient(95deg,#efdaaf88,transparent 35%,transparent 86%,#7d4d2229),repeating-linear-gradient(15deg,#80552804 0 1px,transparent 1px 3px)}

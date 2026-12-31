@@ -154,20 +154,25 @@ const fieldbook=(()=>{
  function open(i){
  if(!leaves[i])i=last;
  if(ambient){audio.suspend();ambient=false}const from=location.hash.slice(1).split('/').slice(2).join('/')||'book';
- const back=/^(story|watch|atelier|look|try|wild|explore|book|home|library|valley|language|nature|map)(\/(map|nature|winter|book|film|end|step|library|explore|place|\d+)){0,10}$/.test(from)?from:'book';
+ const back=/^diary\/(home|valley|library|nature|language|map|book)\/[0-3]\/\d+$/.test(from)?from:/^(story|watch|atelier|look|try|wild|explore|book|home|library|valley|language|nature|map)(\/(map|nature|winter|book|film|end|step|library|explore|place|\d+)){0,10}$/.test(from)?from:'book';
  document.title='Дневник исследователя';
  main.innerHTML='<section class="logbook">'+journalHeader(back)+'<div class="folio"></div></section>';
  const folio=$('.folio'),player=new Audio();
  const trip=back.match(/^(?:wild\/[012]\/)?(explore\/(?:film\/\d+\/(?:end|\d+)|book|nature|\d+))(?:\/step\/[012]|\/place\/[012])?$/);
  const scene=back.match(/^(look\/([12])\/\d+(?:\/film\/(?:end|\d+))?)(?:\/place\/\d+)?$/);
  const panorama=trip||scene;
- if(panorama)$('.logbook').classList.add('tripNote');
+ if(panorama||back.startsWith('diary/'))$('.logbook').classList.add('tripNote');
  $('#indexNote').onclick=()=>{modal('<h2>Мои страницы</h2>'+leaves.map((l,n)=>'<button class="row" data-leaf="'+n+'"><img alt="" src="'+photo(n>=8?l[1]:'frame'+l[1])+'"><span>'+l[0]+'<small>'+(entry(n).lines.length||entry(n).note||entry(n).words?.some(x=>x?.trim())||entry(n).color!=null||entry(n).pattern!=null||entry(n).toWhom||entry(n).wish||entry(n).spot||entry(n).trace?'Есть моя запись':entry(n).visited?(n>=5?'Открытие':'Здесь я был'):'Заглянуть')+'</small></span></button>').join(''));all('[data-leaf]').forEach(b=>b.onclick=()=>{dlg.close();page(+b.dataset.leaf)})};
  function page(n){
  i=last=n;history.replaceState(null,'','#journal/'+n+'/'+back);$('.albumGo').href='#atelier/'+location.hash.slice(1);player.pause();player.onended=null;
  const [name,pic,sub,q,clip,line]=leaves[i],e=entry(i);
  const colors=['#234442','#3d699e','#b6492d','#c38819','#714569'];
  folio.innerHTML='<section class="leaf leftleaf"><small>Тэранатэ &nbsp; / &nbsp; '+(i>=8?'Глава '+(i-6):i>=5?'Природа Севера':'Новый дом')+'</small><h1>'+name+'</h1><figure><img alt="'+name+'" src="'+photo(i>=8?pic:'frame'+pic)+'">'+(i===1&&e.trace?'<img class="trace" alt="Мой путь" src="'+e.trace+'">':'')+'</figure><h2>'+sub+'</h2><p>'+q+'</p><div class="listenrow"><button id="listenNote">'+ic('listen')+'Из сказки</button><a href="#explore/book/'+(i<3?i:'')+'">'+ic('compass')+'К месту</a></div></section><section class="leaf rightleaf"><h2>Моя зарисовка</h2><canvas width="840" height="420" aria-label="Поле для рисунка"></canvas><div class="pens">'+colors.map((v,k)=>'<button aria-label="'+['Зелёный','Синий','Красный','Охра','Фиолетовый'][k]+'" style="--ink:'+v+'" aria-pressed="'+(k===0)+'"></button>').join('')+'<button id="undoNote" aria-label="Отменить штрих">↶</button></div><textarea maxlength="180" aria-label="Мои заметки" placeholder="Я заметил…"></textarea><small id="savedNote" role="status"></small></section><footer><button id="prevNote">'+ic('back')+'Назад</button><span>'+(i+1)+' / '+leaves.length+'</span><button id="nextNote">Дальше'+ic('next')+'</button></footer>';
+ if(back.startsWith('diary/')){
+  const a=document.createElement('a');
+  a.href='#'+back;a.className='toPanorama';a.textContent='К моим записям';
+  $('.rightleaf').append(a)
+ }
  if(panorama){
   const a=document.createElement('a');
   a.className='toPanorama';
@@ -208,5 +213,84 @@ const fieldbook=(()=>{
  dot.className='myMark';dot.setAttribute('aria-hidden','true');
  dot.style.left=point[0]+'%';dot.style.top=point[1]+'%';parent.append(dot)
  }
- return {find,river,open,entry,keep,drawMark}
+ return {find,river,open,entry,keep,drawMark,leaves}
 })();
+
+function explorerDiary(cover,from,section){
+ soundOff();
+ document.title='Дневник исследователя | Живой Север';
+ const origin=['home','valley','library','nature','language','map','book'].includes(from)?from:'valley';
+ const root='#diary/'+origin;
+ const source=location.hash.slice('#atelier/'.length);
+ const exit=!cover&&/^journal\/\d+\/[a-z0-9/]+$/.test(source)?source:origin;
+ const tools='<details class="diaryTools"><summary>Меню</summary><button onclick="profiles()">Сменить читателя</button><button id="printDiary">Печать / PDF</button><button id="exportLog"></button></details>';
+ main.innerHTML='<section class="fieldDiary"><div class="diaryTop"><a href="#'+exit+'">'+ic('back')+'Назад</a>'+tools+'</div><div class="diaryBody"></div></section>';
+ transfer();
+ $('#printDiary').onclick=()=>{
+  album();
+  all('.album .entry').forEach((a,i)=>{if(!hasWork(fieldbook.entry(i)))a.remove()});
+  all('.responses a').forEach(a=>{if(a.textContent.endsWith('· Ответить'))a.remove()});
+  window.addEventListener('afterprint',()=>render(),{once:true});
+  window.print()
+ };
+ const body=$('.diaryBody');
+ function hasWork(e){return e.lines?.length||e.note?.trim()||e.spot||e.trace||e.wish||e.thought||e.words?.some(w=>w?.trim())}
+ if(cover&&section==null){
+  body.innerHTML='<a class="diaryCover" href="'+root+'/0"><img alt="Дневник исследователя" src="'+photo('diary')+'"><span>Открыть дневник '+ic('next')+'</span></a>';
+  return
+ }
+ const tabs=['Мои книги','Мои открытия','Мои работы','Мои путешествия'];
+ const pages=tabs.map(()=>[]);
+ const add=(tab,title,img,text,url,action,drawing)=>pages[tab].push({title,img,text,url,action,drawing});
+ for(const b of libraryBooks.values()){
+  const mark=get('page.'+b.id)||(b.id==='teranate'&&get('mark'));
+  if(mark||b.id==='teranate'&&get('film'))add(0,b.title,'frame9',b.author||'',b.id==='teranate'?'#book':route(b.id,0),'Открыть книгу');
+  b.chapters.forEach(([title,ps],i)=>{
+   const answer=get('answer.'+b.id+'.'+i);
+   if(answer?.trim())add(0,title,'frame9',answer,route(b.id,i,'finish',ps.length-1),'К ответу')
+  })
+ }
+ const seen=[false,false,false];
+ fieldbook.leaves.forEach(([title,pic,sub,q],n)=>{
+  const e=fieldbook.entry(n),written=hasWork(e);
+  if(!written&&!e.visited)return;
+  const chapter=n<8?0:n-7;
+  seen[chapter]=true;
+  const img=n>=8?pic:'frame'+pic;
+  const text=[e.note,poem(e),e.wish].filter(Boolean).join('\n')||q;
+  add(1,title,img,text,'#journal/'+n+'/' +root.slice(1)+'/1/'+pages[1].length,written?'К записи':'Добавить запись');
+  if(e.lines?.length)add(2,title,img,e.note||'Моя зарисовка','#journal/'+n+'/'+root.slice(1)+'/2/'+pages[2].length,'К рисунку',e.lines)
+ });
+ data('works',[]).forEach(({i,e,date},n)=>add(2,i===1?'Моя тундра':'Варежка в подарок',i===1?12:'te15',poem(e)||e.wish||date,'#card/'+n,'Открыть работу'));
+ seen.forEach((v,i)=>{if(v)add(3,['Долина','Берег моря','Избушка'][i],['frame4',12,8][i],'Тэранатэ · '+chapters[i][0],i?'#look/'+i+'/0':'#explore/book','Вернуться к месту')});
+ const tab=cover&&/^[0-3]$/.test(section)?+section:Math.max(0,pages.findIndex(list=>list.length));
+ const list=pages[tab],idx=Math.min(list.length-1,Math.max(0,parseInt(location.hash.split('/')[3])||0));
+ const empty=[
+  ['С чего начнём?', 'Выбери книгу в библиотеке. Здесь ты найдёшь её и свои ответы после чтения.','library','В библиотеку','library'],
+  ['Что ты заметил?', 'Загляни в лес или проследи за каплей воды. Здесь останутся твои наблюдения.','nature','К природе Севера','frame2'],
+  ['Рисунки и истории','Нарисуй то, что запомнилось в путешествии. Здесь соберутся твои рисунки и готовые работы.','nature','Выбрать прогулку','frame4'],
+  ['Куда отправимся?', 'Найди домик на карте и начни исследование. Здесь появятся места, где ты побываешь.','map','На карту','kola']
+ ][tab];
+ const [title,text,path,action,img]=empty;
+ const item=list[idx]||{title,text,img,url:'#'+path,action};
+ const href=(t,i=0)=>root+'/'+t+'/'+i;
+ const icons=['book','leaf','brush','compass'];
+ const brush='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 14C12 9 19 2 21 3S16 14 12 16ZM9 14C4 13 7 19 2 20Q12 23 12 16Z"/></svg>';
+ const bookmarks=tabs.map((name,t)=>'<a href="'+href(t)+'" title="'+name+'" aria-label="'+name+'" '+(tab===t?'aria-current="page"':'')+'>'+(t===2?brush:ic(icons[t]))+'</a>').join('');
+ const index=list.map((it,i)=>'<a href="'+href(tab,i)+'" '+(idx===i?'aria-current="page"':'')+'>'+safe(it.title)+'</a>').join('');
+ body.innerHTML='<div class="diarySpread"><aside><small>'+safe(profile||'Дневник исследователя')+'</small><h1>'+(list.length?tabs[tab]:'Мой дневник')+'</h1><div class="diaryIndex">'+(index||tabs.map((name,t)=>'<a href="'+href(t)+'" '+(tab===t?'aria-current="page"':'')+'>'+name+'</a>').join(''))+'</div><a class="closeDiary" href="'+root+'">К обложке</a></aside><article><h2>'+safe(item.title)+'</h2><img alt="" src="'+photo(item.img)+'"><p>'+safe(item.text)+'</p><a class="diaryGo" href="'+item.url+'">'+item.action+ic('next')+'</a></article><nav class="diaryTabs" aria-label="Закладки">'+bookmarks+'</nav></div>';
+ if(item.drawing){
+  const canvas=document.createElement('canvas');
+  canvas.width=840;canvas.height=420;canvas.setAttribute('aria-label','Моя зарисовка');
+  $('.diarySpread article img').replaceWith(canvas);
+  const g=canvas.getContext('2d');g.lineCap=g.lineJoin='round';g.lineWidth=7;
+  for(const stroke of item.drawing){
+   g.strokeStyle=['#234442','#3d699e','#b6492d','#c38819','#714569'][stroke[0]];
+   g.beginPath();g.moveTo(stroke[1],stroke[2]);g.lineTo(stroke[1]+.1,stroke[2]);
+   for(let j=3;j<stroke.length;j+=2)g.lineTo(stroke[j],stroke[j+1]);
+   g.stroke()
+  }
+ }
+ const chosen=$('.diaryIndex [aria-current]');
+ if(chosen)chosen.parentNode.scrollTop=chosen.offsetTop-chosen.parentNode.offsetTop;
+}
