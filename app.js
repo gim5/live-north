@@ -73,7 +73,8 @@ function regionMap(){
  frame();
  const observer=new ResizeObserver(frame);
  observer.observe(view);
- stop=()=>observer.disconnect();
+ const stopNight=kolaNight($('.kolaArt'));
+ stop=()=>{observer.disconnect();stopNight()};
  let start=null;
  view.onpointerdown=e=>{
   if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('a'))return;
