@@ -3,7 +3,7 @@ const safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').repla
 function data(k,f={}){try{return JSON.parse(get(k))??f}catch{return f}}
 function profiles(){
  modal('<h2>Чей дневник?</h2><p>Сейчас открыт '+(profile?'дневник «'+safe(profile)+'»':'общий дневник')+'. На школьном компьютере выбери свой код без фамилии. Запомни его и выйди после занятия. Записи хранятся в этом браузере без пароля.</p><form id="readerForm"><input required placeholder="Например, Сова17" maxlength="24" aria-label="Код читателя"><button class="jade">Открыть</button></form><button id="leave">Выйти в общий дневник</button><p role="status"></p>');
- function change(v){try{sessionStorage.northReader=v;location.replace(location.href.split('#')[0]+'#book');location.reload()}catch{$('dialog [role=status]').textContent='Хранилище недоступно'}}
+ function change(v){try{sessionStorage.northReader=v;location.replace(location.href.split('#')[0]+(['diary','atelier'].includes(mode)?'#diary/valley':'#book'));location.reload()}catch{$('dialog [role=status]').textContent='Хранилище недоступно'}}
  $('#readerForm').onsubmit=e=>{e.preventDefault();let v=e.target.elements[0].value.trim().toLowerCase();if(/^[а-яёa-z0-9_-]{2,24}$/i.test(v))change(v);else $('dialog [role=status]').textContent='Введи от 2 до 24 букв или цифр без пробелов.'};
  $('#leave').onclick=()=>change('')
 }
